@@ -149,9 +149,11 @@ sup { font-size: .62em; line-height: 0; }
 .qbody.n2:has(.diagram) .qitem, .qbody.n3:has(.diagram) .qitem { flex: 1 1 0; min-width: 0; flex-direction: column; text-align: center; }
 .qbody.n2 .diagram { height: min(19vh, 6em); }
 .qbody.n3 .diagram { height: min(16vh, 5.5em); }
+.quad:has(.qans:not([hidden])) .qbody.n1 .diagram { height: min(18vh, 5.5em); }
 .quad:has(.qans:not([hidden])) .qbody.n2 .diagram,
 .quad:has(.qans:not([hidden])) .qbody.n3 .diagram { height: min(12vh, 4.5em); }
 .qbody.n2:has(.diagram) .qitem, .qbody.n3:has(.diagram) .qitem { gap: 0; }
+.reason { font-size: .62em; font-weight: 500; opacity: .85; white-space: normal; }
 .ptable { margin: .3em auto 0; border-collapse: collapse; font-size: .62em; }
 .ptable th, .ptable td { border: 1px solid var(--border); padding: .25em .55em; }
 .ptable th { font-weight: 600; color: var(--muted); }

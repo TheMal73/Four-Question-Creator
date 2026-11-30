@@ -118,6 +118,95 @@
     return svg(s, 'Right-angled triangle');
   }
 
+  // ---------- geometry figure builder ----------
+  // Shapes are described in "maths" coordinates (y up, angles in degrees anticlockwise).
+  // render() scales everything to fit the 300×180 viewBox, so angles are drawn accurately.
+  const DEG = Math.PI / 180;
+  const dirPt = (d, len = 1, from = [0, 0]) => [from[0] + len * Math.cos(d * DEG), from[1] + len * Math.sin(d * DEG)];
+  const bearing = (a, b) => ((Math.atan2(b[1] - a[1], b[0] - a[0]) / DEG) + 360) % 360;
+  // Directions [d1, d2] (anticlockwise) spanning the angle at V between P and Q, choosing the side under 180°.
+  function between(V, P, Q) {
+    const dP = bearing(V, P), dQ = bearing(V, Q);
+    const diff = (((dQ - dP) % 360) + 360) % 360;
+    return diff < 180 ? [dP, dP + diff] : [dQ, dQ + 360 - diff];
+  }
+  function fitTo(pts, W = 300, H = 180, pad = 22) {
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const minx = Math.min(...xs), miny = Math.min(...ys);
+    const w = Math.max(...xs) - minx || 1, h = Math.max(...ys) - miny || 1;
+    const s = Math.min((W - 2 * pad) / w, (H - 2 * pad) / h);
+    const ox = (W - w * s) / 2, oy = (H - h * s) / 2;
+    return (p) => [+(ox + (p[0] - minx) * s).toFixed(1), +(H - oy - (p[1] - miny) * s).toFixed(1)];
+  }
+  const fmtLbl = (t) => (typeof t === 'number' ? `${t}°` : t);
+  function figure() {
+    const pts = [], items = [];
+    const add = (...ps) => ps.forEach((p) => pts.push(p));
+    const textAt = (x, y, t) =>
+      `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="17" fill="currentColor"${t === 'x' ? ' font-style="italic" font-size="19"' : ''}>${t}</text>`;
+    const f = {
+      seg(a, b, style = stroke) { add(a, b); items.push((T) => { const [p, q] = [T(a), T(b)]; return `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" ${style}/>`; }); return f; },
+      poly(ps) { add(...ps); items.push((T) => `<polygon points="${ps.map((p) => T(p).join(',')).join(' ')}" ${stroke}/>`); return f; },
+      // Angle arc at V from direction d1 anticlockwise to d2, labelled with text (number → degrees).
+      arc(V, d1, d2, label, r) {
+        items.push((T) => {
+          const S = T(V), span = d2 - d1, text = fmtLbl(label);
+          if (Math.abs(span - 90) < 0.01) {
+            const k = 13, u = [Math.cos(d1 * DEG), -Math.sin(d1 * DEG)], v = [Math.cos(d2 * DEG), -Math.sin(d2 * DEG)];
+            const sq = `<polyline points="${S[0] + k * u[0]},${S[1] + k * u[1]} ${S[0] + k * (u[0] + v[0])},${S[1] + k * (u[1] + v[1])} ${S[0] + k * v[0]},${S[1] + k * v[1]}" fill="none" stroke="currentColor" stroke-width="1.8"/>`;
+            if (!text) return sq;
+            const m = (d1 + d2) / 2;
+            return sq + textAt(S[0] + 34 * Math.cos(m * DEG), S[1] - 34 * Math.sin(m * DEG), text);
+          }
+          const rr = r || (span < 35 ? 44 : span < 60 ? 32 : span < 120 ? 25 : 21);
+          const p1 = [S[0] + rr * Math.cos(d1 * DEG), S[1] - rr * Math.sin(d1 * DEG)];
+          const p2 = [S[0] + rr * Math.cos(d2 * DEG), S[1] - rr * Math.sin(d2 * DEG)];
+          const m = (d1 + d2) / 2, lr = rr + (String(text).length > 2 ? 19 : 13);
+          return `<path d="M ${p1[0].toFixed(1)} ${p1[1].toFixed(1)} A ${rr} ${rr} 0 ${span > 180 ? 1 : 0} 0 ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}" fill="none" stroke="currentColor" stroke-width="1.8"/>`
+            + (text ? textAt(S[0] + lr * Math.cos(m * DEG), S[1] - lr * Math.sin(m * DEG), text) : '');
+        });
+        return f;
+      },
+      // Arc for the interior angle at V between neighbouring points P and Q.
+      angle(V, P, Q, label, r) { const [d1, d2] = between(V, P, Q); return f.arc(V, d1, d2, label, r); },
+      // Equal-length tick marks at the midpoint of a side.
+      ticks(a, b, n = 1) {
+        items.push((T) => {
+          const p = T(a), q = T(b), mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+          const L = Math.hypot(q[0] - p[0], q[1] - p[1]), ux = (q[0] - p[0]) / L, uy = (q[1] - p[1]) / L;
+          let s = '';
+          for (let i = 0; i < n; i++) {
+            const o = (i - (n - 1) / 2) * 6, cx = mx + ux * o, cy = my + uy * o;
+            s += `<line x1="${(cx - uy * 7).toFixed(1)}" y1="${(cy + ux * 7).toFixed(1)}" x2="${(cx + uy * 7).toFixed(1)}" y2="${(cy - ux * 7).toFixed(1)}" stroke="currentColor" stroke-width="2"/>`;
+          }
+          return s;
+        });
+        return f;
+      },
+      // Parallel-line arrow (chevron) at point M pointing in direction d.
+      arrow(M, d = 0) {
+        items.push((T) => {
+          const S = T(M), u = [Math.cos(d * DEG), -Math.sin(d * DEG)], n = [-u[1], u[0]];
+          const tip = [S[0] + 5 * u[0], S[1] + 5 * u[1]];
+          const a = [S[0] - 4 * u[0] + 6 * n[0], S[1] - 4 * u[1] + 6 * n[1]], b = [S[0] - 4 * u[0] - 6 * n[0], S[1] - 4 * u[1] - 6 * n[1]];
+          return `<polyline points="${a.map((v) => v.toFixed(1)).join(',')} ${tip.map((v) => v.toFixed(1)).join(',')} ${b.map((v) => v.toFixed(1)).join(',')}" fill="none" stroke="currentColor" stroke-width="2"/>`;
+        });
+        return f;
+      },
+      dot(P) { add(P); items.push((T) => { const S = T(P); return `<circle cx="${S[0]}" cy="${S[1]}" r="3" fill="currentColor"/>`; }); return f; },
+      render(aria) { const T = fitTo(pts); return svg(items.map((it) => it(T)).join(''), aria); },
+    };
+    return f;
+  }
+  // Intersection of rays P + t·(dir a) and Q + u·(dir b); returns [point, t, u] or null.
+  function rayMeet(P, a, Q, b) {
+    const d1 = dirPt(a), d2 = dirPt(b), den = d1[0] * d2[1] - d1[1] * d2[0];
+    if (Math.abs(den) < 1e-9) return null;
+    const t = ((Q[0] - P[0]) * d2[1] - (Q[1] - P[1]) * d2[0]) / den;
+    const u = ((Q[0] - P[0]) * d1[1] - (Q[1] - P[1]) * d1[0]) / den;
+    return [[P[0] + t * d1[0], P[1] + t * d1[1]], t, u];
+  }
+
   // ---------- topics ----------
   const TOPICS = [];
   const topic = (id, group, name, gen, tier = 'F') => TOPICS.push({ id, group, name, gen, tier });
@@ -616,41 +705,134 @@
 
   // ===== GEOMETRY & MEASURES =====
   topic('angleFacts', 'Geometry & measures', 'Angle facts', () => {
-    const t = R(1, 5);
-    if (t === 1) {
-      let a, b; do { a = R(20, 100); b = R(20, 100); } while (a + b > 165);
-      return { q: Q(`Two angles in a triangle are ${a}° and ${b}°.`, '', 'Work out the size of the third angle.'), a: `${180 - a - b}°` };
+    const note = 'Not drawn accurately';
+    const ask = (fig, ans, what = `Work out the size of angle ${X}`) => ({ q: Q(what, fig, note), a: ans });
+    const t = pick(['tri', 'line', 'point', 'iso', 'quad', 'vopp', 'parallel']);
+
+    if (t === 'tri') {
+      let A, B; do { A = R(35, 100); B = R(35, 100); } while (A + B > 145);
+      const ang = [A, B, 180 - A - B], unk = R(0, 2);
+      const h = (Math.sin(A * DEG) * Math.sin(B * DEG)) / Math.sin((A + B) * DEG);
+      const P = [[0, 0], [1, 0], [h / Math.tan(A * DEG), h]];
+      const f = figure().poly(P);
+      for (let i = 0; i < 3; i++) f.angle(P[i], P[(i + 1) % 3], P[(i + 2) % 3], i === unk ? 'x' : ang[i]);
+      return ask(f.render('Triangle with angles marked'), `${X} = ${ang[unk]}°`);
     }
-    if (t === 2) {
-      let a, b; do { a = R(20, 110); b = R(20, 110); } while (a + b > 165);
-      return { q: Q(`Three angles on a straight line are ${a}°, ${b}° and ${X}.`, '', `Work out ${X}.`), a: `${X} = ${180 - a - b}°` };
+
+    if (t === 'line' || t === 'point') {
+      const total = t === 'line' ? 180 : 360, n = t === 'line' ? 3 : 4;
+      let ang;
+      do { ang = Array.from({ length: n - 1 }, () => R(t === 'line' ? 25 : 45, t === 'line' ? 110 : 130)); }
+      while (total - sum(ang) < (t === 'line' ? 25 : 45) || total - sum(ang) > (t === 'line' ? 110 : 130));
+      ang.push(total - sum(ang));
+      ang = shuffle(ang);
+      const unk = R(0, n - 1), rot = t === 'line' ? 0 : R(0, 89);
+      const O = [0, 0], f = figure();
+      if (t === 'line') f.seg([-1, 0], [1, 0]); else f.dot(O);
+      let d = rot;
+      ang.forEach((a, i) => {
+        if (t === 'point' || i > 0) f.seg(O, dirPt(d));
+        f.arc(O, d, d + a, i === unk ? 'x' : a);
+        d += a;
+      });
+      if (t === 'point') [0, 90, 180, 270].forEach((k) => f.seg(O, dirPt(k, 1.05), 'stroke="none"'));
+      return ask(f.render(t === 'line' ? 'Angles on a straight line' : 'Angles around a point'), `${X} = ${ang[unk]}°`);
     }
-    if (t === 3) {
-      let a, b, c; do { a = R(40, 130); b = R(40, 130); c = R(40, 130); } while (a + b + c > 330);
-      return { q: Q(`Four angles around a point are ${a}°, ${b}°, ${c}° and ${X}.`, '', `Work out ${X}.`), a: `${X} = ${360 - a - b - c}°` };
+
+    if (t === 'iso') {
+      const apex = 2 * R(10, 70), base = (180 - apex) / 2;
+      const P = [[0, 0], [1, 0], [0.5, 0.5 * Math.tan(base * DEG)]];
+      const f = figure().poly(P).ticks(P[0], P[2]).ticks(P[1], P[2]);
+      if (chance(0.5)) {
+        f.angle(P[2], P[0], P[1], apex).angle(P[0], P[1], P[2], 'x');
+        return ask(f.render('Isosceles triangle'), `${X} = ${base}°`);
+      }
+      f.angle(P[0], P[1], P[2], base).angle(P[2], P[0], P[1], 'x');
+      return ask(f.render('Isosceles triangle'), `${X} = ${apex}°`);
     }
-    if (t === 4) {
-      const a = 2 * R(10, 70);
-      return {
-        q: Q(`In an isosceles triangle, the angle between the two equal sides is ${a}°.`, '', 'Work out the size of each of the other two angles.'),
-        a: `${(180 - a) / 2}° and ${(180 - a) / 2}°`,
-      };
+
+    if (t === 'quad') {
+      for (;;) {
+        let ang;
+        do { ang = [R(65, 130), R(65, 130), R(65, 130)]; } while (360 - sum(ang) < 65 || 360 - sum(ang) > 130);
+        ang.push(360 - sum(ang));
+        ang = shuffle(ang);
+        const [A, B, C, D] = ang;
+        const P0 = [0, 0], P1 = [1, 0], P3 = dirPt(A, 0.75 + Math.random() * 0.35);
+        const m = rayMeet(P1, 180 - B, P3, A + 180 + D);
+        if (!m || m[1] < 0.65 || m[1] > 1.4 || m[2] < 0.65 || m[2] > 1.4) continue;
+        const P = [P0, P1, m[0], P3], unk = R(0, 3);
+        const f = figure().poly(P);
+        for (let i = 0; i < 4; i++) f.angle(P[i], P[(i + 1) % 4], P[(i + 3) % 4], i === unk ? 'x' : [A, B, C, D][i]);
+        return ask(f.render('Quadrilateral with angles marked'), `${X} = ${[A, B, C, D][unk]}°`);
+      }
     }
-    let a, b, c; do { a = R(50, 130); b = R(50, 130); c = R(50, 130); } while (a + b + c > 320);
-    return { q: Q(`Three angles in a quadrilateral are ${a}°, ${b}° and ${c}°.`, '', 'Work out the size of the fourth angle.'), a: `${360 - a - b - c}°` };
+
+    if (t === 'vopp') {
+      let th; do { th = R(30, 150); } while (Math.abs(th - 90) < 12);
+      const rot = R(-20, 20), O = [0, 0];
+      const dirs = [0, th, 180, 180 + th, 360].map((d) => d + rot);
+      const val = [th, 180 - th, th, 180 - th];
+      const g = R(0, 3), u = (g + R(1, 3)) % 4;
+      const f = figure().seg(dirPt(dirs[0]), dirPt(dirs[2])).seg(dirPt(dirs[1]), dirPt(dirs[3]));
+      f.arc(O, dirs[g], dirs[g + 1], val[g]).arc(O, dirs[u], dirs[u + 1], 'x');
+      const reason = (u - g + 4) % 4 === 2 ? 'vertically opposite angles are equal' : 'angles on a straight line add up to 180°';
+      return ask(f.render('Two intersecting straight lines'), `${X} = ${val[u]}° <span class="reason">(${reason})</span>`);
+    }
+
+    // Parallel lines cut by a transversal.
+    let th; do { th = R(35, 145); } while (Math.abs(th - 90) < 15);
+    const J = [0, 0], I = [Math.cos(th * DEG) / Math.sin(th * DEG), 1];
+    const xs = [J[0], I[0]], lo = Math.min(...xs) - 0.9, hi = Math.max(...xs) + 0.9;
+    const f = figure().seg([lo, 0], [hi, 0]).seg([lo, 1], [hi, 1])
+      .arrow([lo + 0.3, 0]).arrow([lo + 0.3, 1])
+      .seg(dirPt(th + 180, 0.3 / Math.sin(th * DEG), J), dirPt(th, 0.3 / Math.sin(th * DEG), I));
+    const regions = [[0, th], [th, 180], [180, 180 + th], [180 + th, 360]];
+    const val = [th, 180 - th, th, 180 - th];
+    const rel = pick(['corresponding', 'alternate', 'co-interior']);
+    let p, q;
+    if (rel === 'corresponding') { p = R(0, 3); q = p; }
+    else { p = pick([2, 3]); q = rel === 'alternate' ? (p === 2 ? 0 : 1) : (p === 2 ? 1 : 0); }
+    const upperUnknown = chance(0.5);
+    const rr = (k) => (val[k] < 45 ? 30 : 20);
+    f.arc(I, ...regions[p], upperUnknown ? 'x' : val[p], rr(p)).arc(J, ...regions[q], upperUnknown ? val[q] : 'x', rr(q));
+    const ans = upperUnknown ? val[p] : val[q];
+    const reason = rel === 'co-interior' ? 'co-interior angles add up to 180°' : `${rel} angles are equal`;
+    return ask(f.render('Parallel lines cut by a transversal'), `${X} = ${ans}° <span class="reason">(${reason})</span>`);
   });
 
   topic('polygons', 'Geometry & measures', 'Angles in polygons', () => {
     const names = { 5: 'pentagon', 6: 'hexagon', 7: 'heptagon', 8: 'octagon', 9: 'nonagon', 10: 'decagon', 12: 'dodecagon' };
     const nm = (n) => names[n] || `${n}-sided polygon`;
     const an = (n) => (/^[aeiou8]/.test(nm(n)) || n === 18 ? 'an' : 'a');
+    const V = (n, k) => dirPt(-90 - 180 / n + (k * 360) / n);
+    // Whole regular polygon, optionally marking the interior or exterior angle at the bottom-right vertex.
+    function regular(n, mark, label) {
+      const P = Array.from({ length: n }, (_, k) => V(n, k)), f = figure().poly(P);
+      if (mark === 'int') f.angle(P[1], P[0], P[2], label);
+      if (mark === 'ext') { const E = dirPt(0, 0.75, P[1]); f.seg(P[1], E, dash).arc(P[1], 0, 360 / n, label); }
+      return f.render(`Regular ${nm(n)}`);
+    }
+    // Part of a regular polygon (so the number of sides can't be counted).
+    function partial(n, mark, label) {
+      const P = [-1, 0, 1, 2, 3, 4].map((k) => V(n, k)), f = figure();
+      const half = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      f.seg(half(P[0], P[1]), P[1], dash).seg(P[4], half(P[4], P[5]), dash);
+      for (let i = 1; i < 4; i++) f.seg(P[i], P[i + 1]);
+      if (mark === 'int') f.angle(P[2], P[1], P[3], label);
+      else { const E = dirPt(0, Math.hypot(P[3][0] - P[2][0], P[3][1] - P[2][1]), P[2]); f.seg(P[2], E, dash).arc(P[2], 0, 360 / n, label); }
+      return f.render('Part of a regular polygon');
+    }
     const t = pick(['sum', 'ext', 'int', 'sidesExt', 'sidesInt']);
-    if (t === 'sum') { const n = R(5, 12); return { q: Q(`Work out the sum of the interior angles of ${an(n)} ${nm(n)}.`, ''), a: `${(n - 2) * 180}°` }; }
+    if (t === 'sum') {
+      const n = R(5, 12);
+      return { q: Q(`Work out the sum of the interior angles of ${an(n)} ${nm(n)}.`, regular(n)), a: `${(n - 2) * 180}°` };
+    }
     const n = pick([5, 6, 8, 9, 10, 12, 15, 18, 20]), e = 360 / n;
-    if (t === 'ext') return { q: Q(`Work out the size of each exterior angle of a regular ${nm(n)}.`, ''), a: `${e}°` };
-    if (t === 'int') return { q: Q(`Work out the size of each interior angle of a regular ${nm(n)}.`, ''), a: `${180 - e}°` };
-    if (t === 'sidesExt') return { q: Q(`Each exterior angle of a regular polygon is ${e}°.`, '', 'How many sides does it have?'), a: `${n}` };
-    return { q: Q(`Each interior angle of a regular polygon is ${180 - e}°.`, '', 'How many sides does it have?'), a: `${n}` };
+    if (t === 'ext') return { q: Q(`This is a regular ${nm(n)}. Work out the exterior angle ${X}.`, regular(n, 'ext', 'x')), a: `${X} = ${e}°` };
+    if (t === 'int') return { q: Q(`This is a regular ${nm(n)}. Work out the interior angle ${X}.`, regular(n, 'int', 'x')), a: `${X} = ${180 - e}°` };
+    if (t === 'sidesExt') return { q: Q('Part of a regular polygon is shown.', partial(n, 'ext', e), 'How many sides does the polygon have?'), a: `${n} sides` };
+    return { q: Q('Part of a regular polygon is shown.', partial(n, 'int', 180 - e), 'How many sides does the polygon have?'), a: `${n} sides` };
   });
 
   topic('area', 'Geometry & measures', 'Area of 2D shapes', () => {
