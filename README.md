@@ -27,8 +27,8 @@ Bookmark it or use **Copy link to this set** to reuse a starter. Your last choic
 
 ## Topics
 
-48 topics across Number, Algebra, Ratio & proportion, Geometry & measures, and Statistics & probability.
-Higher-tier topics are marked *(Higher)* in the list. Geometry topics include diagrams: the angle questions (triangles, straight lines, around a point, quadrilaterals, vertically opposite angles, parallel lines and regular polygons) are drawn from the actual angles in each question. All topics live in `js/questions.js`.
+49 topics across Number, Algebra, Ratio & proportion, Geometry & measures, and Statistics & probability.
+Higher-tier topics are marked *(Higher)* in the list. Geometry topics include diagrams: the angle questions (triangles, straight lines, around a point, quadrilaterals, vertically opposite angles, parallel lines and regular polygons) are drawn from the actual angles in each question. Volume questions show 3D drawings of cuboids, cylinders and prisms, and Bearings questions show north lines with the angles marked. All topics live in `js/questions.js`.
 
 ## Adding a topic
 

@@ -131,19 +131,22 @@
     return diff < 180 ? [dP, dP + diff] : [dQ, dQ + 360 - diff];
   }
   function fitTo(pts, W = 300, H = 180, pad = 22) {
+    const [px, py] = Array.isArray(pad) ? pad : [pad, pad];
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
     const minx = Math.min(...xs), miny = Math.min(...ys);
     const w = Math.max(...xs) - minx || 1, h = Math.max(...ys) - miny || 1;
-    const s = Math.min((W - 2 * pad) / w, (H - 2 * pad) / h);
+    const s = Math.min((W - 2 * px) / w, (H - 2 * py) / h);
     const ox = (W - w * s) / 2, oy = (H - h * s) / 2;
-    return (p) => [+(ox + (p[0] - minx) * s).toFixed(1), +(H - oy - (p[1] - miny) * s).toFixed(1)];
+    const T = (p) => [+(ox + (p[0] - minx) * s).toFixed(1), +(H - oy - (p[1] - miny) * s).toFixed(1)];
+    T.s = s;
+    return T;
   }
   const fmtLbl = (t) => (typeof t === 'number' ? `${t}°` : t);
   function figure() {
     const pts = [], items = [];
     const add = (...ps) => ps.forEach((p) => pts.push(p));
     const textAt = (x, y, t) =>
-      `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="17" fill="currentColor"${t === 'x' ? ' font-style="italic" font-size="19"' : ''}>${t}</text>`;
+      `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="17" fill="currentColor" style="paint-order:stroke;stroke:var(--card,#fff);stroke-width:5px;stroke-linejoin:round"${t === 'x' ? ' font-style="italic" font-size="19"' : ''}>${t}</text>`;
     const f = {
       seg(a, b, style = stroke) { add(a, b); items.push((T) => { const [p, q] = [T(a), T(b)]; return `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" ${style}/>`; }); return f; },
       poly(ps) { add(...ps); items.push((T) => `<polygon points="${ps.map((p) => T(p).join(',')).join(' ')}" ${stroke}/>`); return f; },
@@ -158,10 +161,10 @@
             const m = (d1 + d2) / 2;
             return sq + textAt(S[0] + 34 * Math.cos(m * DEG), S[1] - 34 * Math.sin(m * DEG), text);
           }
-          const rr = r || (span < 35 ? 44 : span < 60 ? 32 : span < 120 ? 25 : 21);
+          const rr = r || (span < 35 ? 44 : span < 60 ? 32 : span < 120 ? 25 : span < 180 ? 21 : 27);
           const p1 = [S[0] + rr * Math.cos(d1 * DEG), S[1] - rr * Math.sin(d1 * DEG)];
           const p2 = [S[0] + rr * Math.cos(d2 * DEG), S[1] - rr * Math.sin(d2 * DEG)];
-          const m = (d1 + d2) / 2, lr = rr + (String(text).length > 2 ? 19 : 13);
+          const m = (d1 + d2) / 2, lr = rr + (String(text).length > 2 ? 19 : 13) + (span < 30 ? 14 : 0);
           return `<path d="M ${p1[0].toFixed(1)} ${p1[1].toFixed(1)} A ${rr} ${rr} 0 ${span > 180 ? 1 : 0} 0 ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}" fill="none" stroke="currentColor" stroke-width="1.8"/>`
             + (text ? textAt(S[0] + lr * Math.cos(m * DEG), S[1] - lr * Math.sin(m * DEG), text) : '');
         });
@@ -193,11 +196,56 @@
         });
         return f;
       },
+      // Text at P, nudged by a screen offset in pixels.
+      label(P, text, off = [0, 0], anchor = 'middle') {
+        add(P);
+        items.push((T) => { const S = T(P); return textAt(S[0] + off[0], S[1] + off[1], text).replace('text-anchor="middle"', `text-anchor="${anchor}"`); });
+        return f;
+      },
+      // Lightly shaded polygon (no outline).
+      face(ps) { add(...ps); items.push((T) => `<polygon points="${ps.map((p) => T(p).join(',')).join(' ')}" fill="currentColor" fill-opacity="0.08" stroke="none"/>`); return f; },
+      // Ellipse centred at C. mode: 'full', or 'base' (front half solid, back half dashed).
+      ellipse(C, rx, ry, mode = 'full') {
+        add([C[0] - rx, C[1] - ry], [C[0] + rx, C[1] + ry]);
+        items.push((T) => {
+          const S = T(C), a = (rx * T.s).toFixed(1), b = (ry * T.s).toFixed(1);
+          if (mode === 'full') return `<ellipse cx="${S[0]}" cy="${S[1]}" rx="${a}" ry="${b}" ${stroke}/>`;
+          const L = `${(S[0] - a).toFixed(1)} ${S[1]}`, Rt = `${(S[0] + +a).toFixed(1)} ${S[1]}`;
+          return `<path d="M ${L} A ${a} ${b} 0 0 0 ${Rt}" ${stroke}/><path d="M ${L} A ${a} ${b} 0 0 1 ${Rt}" ${dash}/>`;
+        });
+        return f;
+      },
       dot(P) { add(P); items.push((T) => { const S = T(P); return `<circle cx="${S[0]}" cy="${S[1]}" r="3" fill="currentColor"/>`; }); return f; },
-      render(aria) { const T = fitTo(pts); return svg(items.map((it) => it(T)).join(''), aria); },
+      render(aria, pad) { const T = fitTo(pts, 300, 180, pad); return svg(items.map((it) => it(T)).join(''), aria); },
     };
     return f;
   }
+  // Oblique 3D drawing of a prism: cross-section P (anticlockwise), extruded along screen-depth vector v.
+  // Faces that point towards the viewer get solid back edges; hidden edges are dashed.
+  function prism(P, v) {
+    const f = figure(), n = P.length, B = P.map((p) => [p[0] + v[0], p[1] + v[1]]);
+    const vis = P.map((a, i) => { const b = P[(i + 1) % n]; return (b[1] - a[1]) * v[0] - (b[0] - a[0]) * v[1] > 1e-9; });
+    f.face(P);
+    for (let i = 0; i < n; i++) f.seg(B[i], B[(i + 1) % n], vis[i] ? stroke : dash);
+    for (let i = 0; i < n; i++) f.seg(P[i], B[i], vis[i] || vis[(i + n - 1) % n] ? stroke : dash);
+    f.poly(P);
+    return { f, B };
+  }
+  // Squash real dimensions so drawings keep sensible proportions.
+  const shape = (x) => Math.pow(x, 0.6);
+  const depthVec = (d) => dirPt(35, 0.55 * shape(d));
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  // Direction (degrees) furthest from all the given directions — for placing point labels clear of lines.
+  function freeDir(dirs) {
+    let best = 0, bd = -1;
+    for (let d = 0; d < 360; d += 5) {
+      const m = Math.min(...dirs.map((x) => { const k = (((d - x) % 360) + 360) % 360; return Math.min(k, 360 - k); }));
+      if (m > bd) { bd = m; best = d; }
+    }
+    return best;
+  }
+  const VOL_PAD = [58, 26];
+
   // Intersection of rays P + t·(dir a) and Q + u·(dir b); returns [point, t, u] or null.
   function rayMeet(P, a, Q, b) {
     const d1 = dirPt(a), d2 = dirPt(b), den = d1[0] * d2[1] - d1[1] * d2[0];
@@ -880,26 +928,91 @@
 
   topic('volume', 'Geometry & measures', 'Volume of prisms & cylinders', () => {
     const t = pick(['cuboid', 'cyl', 'tri', 'prism']);
+    const note = 'Not drawn accurately';
     if (t === 'cuboid') {
       const l = R(2, 12), w = R(2, 10), h = R(2, 10);
-      return { q: Q(`A cuboid measures ${l} cm by ${w} cm by ${h} cm.`, '', 'Work out its volume.'), a: `${l * w * h} cm³` };
+      const P = [[0, 0], [shape(l), 0], [shape(l), shape(h)], [0, shape(h)]];
+      const { f, B } = prism(P, depthVec(w));
+      f.label(mid(P[0], P[1]), `${l} cm`, [0, 16]).label(mid(P[0], P[3]), `${h} cm`, [-8, 0], 'end').label(mid(P[1], B[1]), `${w} cm`, [8, 8], 'start');
+      return { q: Q('Work out the volume of the cuboid', f.render('Cuboid', VOL_PAD), note), a: `${l * w * h} cm³` };
     }
     if (t === 'cyl') {
-      const r = R(2, 10), h = R(3, 20), exact = chance(0.3);
+      const r = R(2, 10), h = R(3, 20), exact = chance(0.3), useD = chance(0.3);
+      const rr = shape(r) * 0.8, hh = shape(h), ry = rr * 0.32, f = figure();
+      f.ellipse([0, 0], rr, ry, 'base').ellipse([0, hh], rr, ry).seg([-rr, 0], [-rr, hh]).seg([rr, 0], [rr, hh]).dot([0, hh]);
+      if (useD) f.seg([-rr, hh], [rr, hh], 'stroke="currentColor" stroke-width="2"').label([0, hh + ry], `${2 * r} cm`, [0, -12]);
+      else f.seg([0, hh], [rr, hh], 'stroke="currentColor" stroke-width="2"').label([rr / 2, hh + ry], `${r} cm`, [0, -12]);
+      f.label([rr, hh / 2], `${h} cm`, [8, 0], 'start');
       return {
-        q: Q(`A cylinder has radius ${r} cm and height ${h} cm.`, '', `Work out its volume${exact ? ', in terms of π.' : ' to 1 d.p.'}`),
+        q: Q('Work out the volume of the cylinder', f.render('Cylinder', VOL_PAD), exact ? 'Give your answer in terms of π.' : 'Give your answer to 1 d.p.'),
         a: exact ? `${r * r * h}π cm³` : `${dp(Math.PI * r * r * h, 1)} cm³`,
       };
     }
     if (t === 'tri') {
-      const b = R(2, 12), h = R(2, 10), L = R(3, 20);
-      return {
-        q: Q(`A triangular prism has a cross-section with base ${b} cm and height ${h} cm. It is ${L} cm long.`, '', 'Work out its volume.'),
-        a: `${num((b * h * L) / 2)} cm³`,
-      };
+      const b = R(2, 12), h = R(2, 10), L = R(3, 20), right = chance(0.5);
+      const bb = shape(b), hh = Math.min(Math.max(shape(h), 0.6 * bb), 1.3 * bb);
+      const P = right ? [[0, 0], [bb, 0], [0, hh]] : [[0, 0], [bb, 0], [bb / 2, hh]];
+      const { f, B } = prism(P, depthVec(L));
+      f.label(mid(P[0], P[1]), `${b} cm`, [0, 16]).label(mid(P[1], B[1]), `${L} cm`, [8, 8], 'start');
+      if (right) f.label(mid(P[0], P[2]), `${h} cm`, [-8, 0], 'end').arc(P[0], 0, 90, '');
+      else {
+        const foot = [P[2][0], 0];
+        f.seg(P[2], foot, dash).arc(foot, 90, 180, '').label(mid(P[2], foot), `${h} cm`, [6, 0], 'start');
+      }
+      return { q: Q('Work out the volume of the triangular prism', f.render('Triangular prism', VOL_PAD), note), a: `${num((b * h * L) / 2)} cm³` };
     }
     const A = R(5, 40), L = R(3, 25);
-    return { q: Q(`A prism has a cross-sectional area of ${A} cm² and a length of ${L} cm.`, '', 'Work out its volume.'), a: `${A * L} cm³` };
+    const w = 2.4, h1 = 1.5, h2 = 2.1, P = [[0, 0], [w, 0], [w, h1], [w / 2, h2], [0, h1]];
+    const { f, B } = prism(P, depthVec(Math.min(L, 12)));
+    f.label([w / 2, 0.8], `${A} cm²`).label(mid(P[1], B[1]), `${L} cm`, [8, 8], 'start');
+    return {
+      q: Q(`The cross-section of this prism has area ${A} cm². Work out its volume.`, f.render('Prism with cross-sectional area marked', VOL_PAD), note),
+      a: `${A * L} cm³`,
+    };
+  });
+
+  topic('bearings', 'Geometry & measures', 'Bearings', () => {
+    const pad3 = (b) => `${String(b).padStart(3, '0')}°`;
+    const north = (f, P) => { const top = [P[0], P[1] + 0.55]; f.seg(P, top).arrow(top, 90).label(top, 'N', [0, -14]); };
+    // Label a point in the direction furthest from the lines and arc labels around it.
+    const point = (f, P, name, avoid) => {
+      const d = freeDir(avoid);
+      f.dot(P).label(P, name, [16 * Math.cos(d * DEG), -16 * Math.sin(d * DEG)]);
+    };
+    const A = [0, 0];
+    if (chance(0.4)) {
+      // Back bearing: given the bearing of B from A, find the bearing of A from B.
+      let th; do { th = R(25, 335); } while (Math.abs(th - 180) < 25);
+      const B = dirPt(90 - th), phi = (th + 180) % 360, f = figure().seg(A, B);
+      north(f, A); north(f, B);
+      f.arc(A, 90 - th, 90, pad3(th)).arc(B, 90 - phi, 90, 'x');
+      point(f, A, 'A', [90, 90 - th, 90 - th / 2]);
+      point(f, B, 'B', [90, 270 - th, 90 - phi / 2]);
+      return {
+        q: Q(`The bearing of B from A is ${pad3(th)}.`, f.render('Bearings diagram', [26, 24]), `Work out the bearing ${X} of A from B.`),
+        a: `${X} = ${pad3(phi)}`,
+      };
+    }
+    // Bearing of B from A, from an angle measured against north, south or east.
+    const t = pick(['nw', 'south', 'east']);
+    let th, ref = null, arc;
+    if (t === 'nw') { th = R(280, 340); arc = [90, 450 - th, 360 - th]; }
+    else if (t === 'south') {
+      th = chance(0.5) ? R(100, 160) : R(200, 260); ref = 270;
+      arc = th < 180 ? [270, 450 - th, 180 - th] : [450 - th, 270, th - 180];
+    } else {
+      th = chance(0.5) ? R(20, 70) : R(110, 160); ref = 0;
+      arc = th < 90 ? [0, 90 - th, 90 - th] : [90 - th, 0, th - 90];
+    }
+    const B = dirPt(90 - th), f = figure().seg(A, B);
+    if (ref !== null) f.seg(A, dirPt(ref, 0.65), dash);
+    north(f, A);
+    f.arc(A, arc[0], arc[1], arc[2]);
+    const avoid = [90, 90 - th, (arc[0] + arc[1]) / 2];
+    if (ref !== null) avoid.push(ref);
+    point(f, A, 'A', avoid);
+    point(f, B, 'B', [270 - th]);
+    return { q: Q('Work out the bearing of B from A.', f.render('Bearings diagram', [26, 24]), 'Not drawn accurately'), a: pad3(th) };
   });
 
   topic('pythagoras', 'Geometry & measures', "Pythagoras' theorem", () => {
