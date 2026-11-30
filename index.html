@@ -11,6 +11,11 @@
   <header class="bar">
     <h1>Four Question Fluency</h1>
     <div class="controls">
+      <div class="seg" role="group" aria-label="Question style">
+        <button type="button" class="seg-btn" data-style="fluency" aria-pressed="true" title="Short fluency questions">Fluency</button>
+        <button type="button" class="seg-btn" data-style="F" aria-pressed="false" title="Exam-style 3-mark questions in context: Foundation">Foundation</button>
+        <button type="button" class="seg-btn" data-style="H" aria-pressed="false" title="Exam-style 3-mark questions in context: Higher">Higher</button>
+      </div>
       <div class="timer" aria-label="Countdown timer">
         <select id="timerLen" aria-label="Timer length">
           <option value="60">1 min</option>
@@ -91,6 +96,7 @@
   <div id="printSheet"></div>
 
   <script src="js/questions.js"></script>
+  <script src="js/exam-questions.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

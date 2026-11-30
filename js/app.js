@@ -4,7 +4,10 @@
   const TOPICS = window.GCSE_TOPICS;
   const byId = new Map(TOPICS.map((t) => [t.id, t]));
   const GROUPS = [...new Set(TOPICS.map((t) => t.group))];
-  const DEFAULT = { topics: ['addFrac', 'expandDouble', 'percentOf', 'pythagoras'], perQ: 1, titles: true };
+  const DEFAULT = { topics: ['addFrac', 'expandDouble', 'percentOf', 'pythagoras'], perQ: 1, titles: true, style: 'fluency' };
+  // Question styles: short fluency questions, or exam-style 3-mark questions in context.
+  const STYLES = { fluency: 'Fluency', F: 'Foundation', H: 'Higher' };
+  const validStyle = (v) => (v === 'F' || v === 'H' ? v : 'fluency');
   const LETTERS = 'abc';
   const STORE_KEY = 'fqc-config';
 
@@ -33,10 +36,11 @@
       topics: (p.get('q') || '').split(','),
       perQ: Math.min(3, Math.max(1, parseInt(p.get('n'), 10) || 1)),
       titles: p.get('h') !== '0',
+      style: validStyle(p.get('s')),
     };
     return validConfig(cfg) ? cfg : null;
   }
-  const hashFor = (c) => `q=${c.topics.join(',')}&n=${c.perQ}${c.titles ? '' : '&h=0'}`;
+  const hashFor = (c) => `q=${c.topics.join(',')}&n=${c.perQ}${c.titles ? '' : '&h=0'}${validStyle(c.style) !== 'fluency' ? `&s=${c.style}` : ''}`;
   function savedConfig() {
     try { const c = JSON.parse(store.get(STORE_KEY)); return validConfig(c) ? c : null; } catch (e) { return null; }
   }
@@ -90,8 +94,9 @@
 
   function generateSet(id, count) {
     const t = byId.get(id), out = [];
+    const gen = state.style !== 'fluency' && t.exam ? t.exam[state.style] : t.gen;
     for (let tries = 0; out.length < count && tries < 60; tries++) {
-      const qa = t.gen();
+      const qa = gen();
       if (!out.some((o) => o.q === qa.q)) out.push(qa);
     }
     return out;
@@ -118,9 +123,10 @@
     const t = byId.get(state.resolved[i]);
     const set = state.sets[i];
     const multi = set.length > 1;
-    s.querySelector('.qtitle').textContent = state.titles ? t.name : `Question ${i + 1}`;
+    const tier = state.style !== 'fluency' ? ` · ${STYLES[state.style]}` : '';
+    s.querySelector('.qtitle').textContent = (state.titles ? t.name : `Question ${i + 1}`) + tier;
     const body = s.querySelector('.qbody');
-    body.className = `qbody n${set.length}`;
+    body.className = `qbody n${set.length}${state.style !== 'fluency' ? ' ctx' : ''}`;
     body.innerHTML = set.map((qa, j) =>
       `<div class="qitem">${multi ? `<span class="qlabel">(${LETTERS[j]})</span>` : ''}<div class="qcontent">${qa.q}</div></div>`).join('');
     s.querySelector('.qans').innerHTML = set.map((qa, j) =>
@@ -161,12 +167,15 @@
       topics: selects.map((s) => s.value),
       perQ: Number(form.elements.perQ.value),
       titles: form.elements.titles.checked,
+      style: state.style,
     };
   }
   function applyConfig(cfg) {
     state.topics = cfg.topics.slice();
     state.perQ = cfg.perQ;
     state.titles = cfg.titles;
+    state.style = validStyle(cfg.style);
+    drawStyle();
     state.resolved = [];
     store.set(STORE_KEY, JSON.stringify(cfg));
     history.replaceState(null, '', '#' + hashFor(cfg));
@@ -193,6 +202,17 @@
     catch (err) { window.prompt('Copy this link:', url); }
     setTimeout(() => { btn.textContent = old; }, 1800);
   });
+
+  // ---------- question style (fluency / exam-style Foundation / Higher) ----------
+  const styleBtns = [...document.querySelectorAll('.seg-btn')];
+  function drawStyle() {
+    styleBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.style === state.style)));
+  }
+  function setStyle(v) {
+    if (validStyle(v) === state.style) return;
+    applyConfig({ topics: state.topics, perQ: state.perQ, titles: state.titles, style: v });
+  }
+  styleBtns.forEach((b) => b.addEventListener('click', () => setStyle(b.dataset.style)));
 
   // ---------- header controls ----------
   $('btnNew').addEventListener('click', refreshAll);
@@ -258,21 +278,28 @@
         ['nameLine', 'space', 'answers'].forEach((k) => { if (k in saved) printForm.elements[k].checked = saved[k]; });
       }
     } catch (e) { /* ignore bad saved options */ }
+    // Swap between the two default titles to match the question style, but keep a custom title.
+    const titleEl = printForm.elements.title;
+    if (['', 'Fluency practice', 'Exam practice'].includes(titleEl.value.trim())) {
+      titleEl.value = state.style === 'fluency' ? 'Fluency practice' : 'Exam practice';
+    }
     printDlg.showModal();
   }
 
   function buildSheet(o) {
     const sets = state.resolved.map((id) => generateSet(id, o.count));
     const title = esc(o.title || 'Fluency practice');
+    const exam = state.style !== 'fluency';
+    const tier = exam ? ` <span class="ws-tier">${STYLES[state.style]}</span>` : '';
     let html = `<header class="ws-head"><h1>${title}</h1>`
       + (o.nameLine ? '<div class="ws-name"><span>Name</span><span>Date</span></div>' : '') + '</header>';
     sets.forEach((set, i) => {
-      html += `<section class="ws-sec c${i + 1}"><h2><span class="ws-num">${i + 1}</span>${esc(byId.get(state.resolved[i]).name)}</h2>`
-        + `<ol class="ws-qs${o.space ? ' space' : ''}">${set.map((qa) => `<li><div class="ws-q">${qa.q}</div></li>`).join('')}</ol></section>`;
+      html += `<section class="ws-sec c${i + 1}"><h2><span class="ws-num">${i + 1}</span>${esc(byId.get(state.resolved[i]).name)}${tier}</h2>`
+        + `<ol class="ws-qs${o.space ? ' space' : ''}${exam ? ' ctx' : ''}">${set.map((qa) => `<li><div class="ws-q">${qa.q}</div></li>`).join('')}</ol></section>`;
     });
     if (o.answers) {
       html += `<section class="ws-answers"><h1>${title}: answers</h1>`
-        + sets.map((set, i) => `<div class="ws-asec c${i + 1}"><h2><span class="ws-num">${i + 1}</span>${esc(byId.get(state.resolved[i]).name)}</h2>`
+        + sets.map((set, i) => `<div class="ws-asec c${i + 1}${exam ? ' ctx' : ''}"><h2><span class="ws-num">${i + 1}</span>${esc(byId.get(state.resolved[i]).name)}</h2>`
           + `<ol>${set.map((qa) => `<li><span class="ws-a">${qa.a}</span></li>`).join('')}</ol></div>`).join('')
         + '</section>';
     }
@@ -322,6 +349,7 @@
   } else {
     const cfg = savedConfig() || DEFAULT;
     state.topics = cfg.topics.slice(); state.perQ = cfg.perQ; state.titles = cfg.titles;
+    state.style = validStyle(cfg.style); drawStyle();
     openSetup();
   }
 })();

@@ -71,6 +71,14 @@ body {
 .timer-btn.done { background: #dc2626; color: #fff; border-color: #dc2626; animation: pulse 1s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .55; } }
 
+/* question-style switch */
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; margin-right: 6px; background: var(--btn); }
+.seg-btn { font: inherit; font-size: .88rem; cursor: pointer; padding: 6px 11px; border: 0; background: transparent; color: var(--text); }
+.seg-btn + .seg-btn { border-left: 1px solid var(--border); }
+.seg-btn:hover { background: var(--btn-hover); }
+.seg-btn[aria-pressed="true"] { background: var(--primary); color: var(--primary-text); }
+.seg-btn:focus-visible { outline: 3px solid var(--primary); outline-offset: -3px; }
+
 /* ---------- grid ---------- */
 .grid {
   flex: 1; min-height: 0;
@@ -161,6 +169,28 @@ body.has-expanded { overflow: hidden; }
   .quad.expanded { inset: 0; border-radius: 0; }
   .quad.expanded .qbody { flex: 1 1 auto; font-size: 1.9rem; padding: 10px 16px; }
 }
+
+/* ---------- exam-style questions ---------- */
+.qbody.ctx { font-size: clamp(.9rem, min(1.6vw, 2.9vh), 1.9rem); text-align: left; line-height: 1.4; }
+.qbody.ctx.n2 { font-size: clamp(.85rem, min(1.25vw, 2.2vh), 1.4rem); }
+.qbody.ctx.n3 { font-size: clamp(.8rem, min(1.1vw, 1.9vh), 1.2rem); }
+.qbody.ctx .qitem { justify-content: flex-start; align-items: flex-start; }
+.qbody.ctx .qcontent { width: 100%; }
+.cq p { margin: 0 0 .4em; }
+.cq .mx { font-size: 1.12em; }
+.cq .small { font-size: .75em; color: var(--muted); }
+.cq .ptable { margin: .3em 0; font-size: .85em; }
+.qbody.ctx .diagram { margin: .2em auto 0; height: min(20vh, 7em); }
+.marks { text-align: right; font-size: .8em; font-weight: 700; color: var(--muted); }
+.qans .final { display: block; }
+.qans .working { display: block; font-size: .55em; font-weight: 500; line-height: 1.45; margin-top: .3em; opacity: .9; }
+.qans:has(.working) { max-height: 48%; overflow: auto; }
+.quad:has(.qbody.ctx) .qans { font-size: clamp(.9rem, min(1.5vw, 2.6vh), 1.6rem); padding: 6px 12px; }
+.quad.expanded:has(.qbody.ctx) .qans { font-size: clamp(1.1rem, min(2.6vw, 4.4vh), 2.8rem); }
+.quad.expanded .qbody.ctx { font-size: clamp(1.1rem, min(2.9vw, 5vh), 3.2rem); }
+.quad.expanded .qbody.ctx.n2 { font-size: clamp(1rem, min(2.1vw, 3.6vh), 2.3rem); }
+.quad.expanded .qbody.ctx.n3 { font-size: clamp(.95rem, min(1.8vw, 3vh), 1.9rem); }
+.quad.expanded .qbody.ctx .diagram { height: min(36vh, 7em); }
 
 /* ---------- maths typesetting ---------- */
 .mx i, .qans i, .note i, .ins i { font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-size: 1.08em; }
@@ -271,6 +301,15 @@ kbd { font: inherit; font-size: .8em; padding: 1px 5px; border: 1px solid var(--
 .ws-q .diagram { height: 30mm; margin: 1mm 0 0; }
 .ws-q .ptable { font-size: .85em; margin: 1mm 0 0; }
 .ws-q i, .ws-asec i { font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-size: 1.08em; }
+.ws-tier { font-size: .75em; font-weight: 600; color: #555; margin-left: 1mm; }
+.ws-qs.ctx { grid-template-columns: 1fr; }
+.ws-qs.ctx.space li { min-height: 52mm; }
+.ws-q .cq p { margin: 0 0 1.2mm; }
+.ws-q .marks { font-size: .85em; color: #444; text-align: right; }
+.ws-q .cq .diagram { height: 34mm; margin: 1mm 0; }
+.ws-asec .final { font-weight: 600; }
+.ws-asec .working { display: block; font-size: .85em; color: #333; margin-top: .5mm; }
+.ws-asec.ctx ol { columns: 1; }
 .ws-answers { break-before: page; }
 .ws-answers h1 { font-size: 16pt; margin: 0 0 4mm; }
 .ws-asec { break-inside: avoid; margin-bottom: 5mm; }

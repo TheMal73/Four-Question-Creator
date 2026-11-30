@@ -26,6 +26,14 @@ Open `index.html` in a browser. There is no build step and no server. You can al
 You can set the title and the number of questions per topic (4–10), and turn on or off name and date lines, space for working and a separate answer page.
 To print exactly what's on screen instead, use your browser's own Print (Ctrl+P / ⌘P).
 
+**Question styles:** the switch at the top of the screen changes the type of question in all four quadrants:
+
+- **Fluency:** short, quick-fire practice questions.
+- **Foundation:** contextual, multi-step 3-mark questions in a GCSE exam style (similar to Eduqas papers), pitched for Foundation tier.
+- **Higher:** the same style of question, pitched for Higher tier.
+
+Every topic has Foundation and Higher versions. Answers show the final answer with brief working. The chosen style is included in shared links and printed worksheets, so you can give different classes different versions of the same starter.
+
 There is also a countdown timer (1–10 minutes) and a light/dark switch.
 
 **Sharing a set:** the chosen topics are saved in the page address (for example `index.html#q=addFrac,expandDouble,percentOf,pythagoras&n=1`).
@@ -47,10 +55,12 @@ topic('myTopic', 'Number', 'My topic name', () => {
 });
 ```
 
-`gen()` returns HTML for the question (`q`) and answer (`a`). Then run the checks:
+`gen()` returns HTML for the question (`q`) and answer (`a`).
+Exam-style versions live in `js/exam-questions.js`: add `exam('myTopic', foundationGen, higherGen)` there.
+Then run the checks:
 
 ```sh
 node tests/generators.test.js
 ```
 
-The script runs every generator 2,000 times and checks for errors, `NaN` or `undefined` in the output.
+The script runs every fluency generator 2,000 times (and every Foundation and Higher generator 1,000 times) and checks for errors, `NaN` or `undefined` in the output.

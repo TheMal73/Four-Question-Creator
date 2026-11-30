@@ -1109,7 +1109,14 @@
     return { q: Q(`The probability that a biased coin lands on heads is ${num(p)}. It is thrown ${n} times.`, '', 'How many heads would you expect?'), a: num(p * n) };
   });
 
-  const api = { TOPICS };
+  // Shared helpers, used by the exam-style questions in exam-questions.js.
+  const LIB = {
+    R, RNZ, pick, chance, shuffle, gcd, sum, M, TIMES, DIV, LE, GE, it, X, Y, sq, num, nb, dp, money,
+    fracHTML, fr, frAns, properFrac, poly, pw, co, surd, signed, plural, hrsStr, svg, stroke, dash, lbl,
+    rightTri, DEG, dirPt, figure, prism, shape, depthVec, mid, VOL_PAD,
+  };
+  const api = { TOPICS, LIB };
   global.GCSE_TOPICS = TOPICS;
+  global.GCSE_LIB = LIB;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
