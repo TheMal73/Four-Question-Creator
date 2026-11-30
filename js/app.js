@@ -4,10 +4,15 @@
   const TOPICS = window.GCSE_TOPICS;
   const byId = new Map(TOPICS.map((t) => [t.id, t]));
   const GROUPS = [...new Set(TOPICS.map((t) => t.group))];
-  const DEFAULT = { topics: ['addFrac', 'expandDouble', 'percentOf', 'pythagoras'], perQ: 1, titles: true, style: 'fluency' };
+  const DEFAULT = { topics: ['addFrac', 'expandDouble', 'percentOf', 'pythagoras'], perQ: 1, titles: true, style: 'fluency', ctx: 'general' };
   // Question styles: short fluency questions, or exam-style 3-mark questions in context.
   const STYLES = { fluency: 'Fluency', F: 'Foundation', H: 'Higher' };
   const validStyle = (v) => (v === 'F' || v === 'H' ? v : 'fluency');
+  // Vocational contexts for exam-style questions: 'general', 'mixed', or one area's id.
+  const CONTEXTS = window.GCSE_CONTEXTS || [];
+  const VOC = window.GCSE_VOCATIONAL || {};
+  const ctxById = new Map(CONTEXTS.map((c) => [c.id, c]));
+  const validCtx = (v) => (v === 'mixed' || ctxById.has(v) ? v : 'general');
   const LETTERS = 'abc';
   const STORE_KEY = 'fqc-config';
 
@@ -37,10 +42,11 @@
       perQ: Math.min(3, Math.max(1, parseInt(p.get('n'), 10) || 1)),
       titles: p.get('h') !== '0',
       style: validStyle(p.get('s')),
+      ctx: validCtx(p.get('c')),
     };
     return validConfig(cfg) ? cfg : null;
   }
-  const hashFor = (c) => `q=${c.topics.join(',')}&n=${c.perQ}${c.titles ? '' : '&h=0'}${validStyle(c.style) !== 'fluency' ? `&s=${c.style}` : ''}`;
+  const hashFor = (c) => `q=${c.topics.join(',')}&n=${c.perQ}${c.titles ? '' : '&h=0'}${validStyle(c.style) !== 'fluency' ? `&s=${c.style}` : ''}${validCtx(c.ctx) !== 'general' ? `&c=${c.ctx}` : ''}`;
   function savedConfig() {
     try { const c = JSON.parse(store.get(STORE_KEY)); return validConfig(c) ? c : null; } catch (e) { return null; }
   }
@@ -94,7 +100,19 @@
 
   function generateSet(id, count) {
     const t = byId.get(id), out = [];
-    const gen = state.style !== 'fluency' && t.exam ? t.exam[state.style] : t.gen;
+    const exam = state.style !== 'fluency' && t.exam ? t.exam[state.style] : null;
+    let gen = exam || t.gen;
+    if (exam && state.ctx !== 'general' && VOC[id]) {
+      // Use a vocational version when this topic has one for the chosen area (or any area, for "mixed").
+      const packs = state.ctx === 'mixed' ? CONTEXTS.slice().sort(() => Math.random() - 0.5) : [ctxById.get(state.ctx)];
+      gen = () => {
+        for (const P of packs.slice().sort(() => Math.random() - 0.5)) {
+          const qa = VOC[id](P, state.style);
+          if (qa) return qa;
+        }
+        return exam();
+      };
+    }
     for (let tries = 0; out.length < count && tries < 60; tries++) {
       const qa = gen();
       if (!out.some((o) => o.q === qa.q)) out.push(qa);
@@ -168,6 +186,7 @@
       perQ: Number(form.elements.perQ.value),
       titles: form.elements.titles.checked,
       style: state.style,
+      ctx: state.ctx,
     };
   }
   function applyConfig(cfg) {
@@ -175,6 +194,7 @@
     state.perQ = cfg.perQ;
     state.titles = cfg.titles;
     state.style = validStyle(cfg.style);
+    state.ctx = validCtx(cfg.ctx);
     drawStyle();
     state.resolved = [];
     store.set(STORE_KEY, JSON.stringify(cfg));
@@ -205,14 +225,28 @@
 
   // ---------- question style (fluency / exam-style Foundation / Higher) ----------
   const styleBtns = [...document.querySelectorAll('.seg-btn')];
+  const ctxSel = $('ctxSel');
+  ctxSel.innerHTML = '<option value="general">General</option><option value="mixed">Mixed vocational</option>'
+    + `<optgroup label="Vocational area">${CONTEXTS.map((c) => `<option value="${c.id}">${c.label}</option>`).join('')}</optgroup>`;
   function drawStyle() {
     styleBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.style === state.style)));
+    ctxSel.value = state.ctx;
+    ctxSel.classList.toggle('muted', state.style === 'fluency');
+    ctxSel.title = state.style === 'fluency'
+      ? 'Contexts apply to Foundation and Higher exam-style questions'
+      : 'Context for the exam-style questions';
   }
+  const current = () => ({ topics: state.topics, perQ: state.perQ, titles: state.titles, style: state.style, ctx: state.ctx });
   function setStyle(v) {
     if (validStyle(v) === state.style) return;
-    applyConfig({ topics: state.topics, perQ: state.perQ, titles: state.titles, style: v });
+    applyConfig({ ...current(), style: v });
   }
   styleBtns.forEach((b) => b.addEventListener('click', () => setStyle(b.dataset.style)));
+  ctxSel.addEventListener('change', () => {
+    const c = validCtx(ctxSel.value);
+    // Contexts only apply to exam-style questions, so choosing one switches Fluency to Foundation.
+    applyConfig({ ...current(), ctx: c, style: c !== 'general' && state.style === 'fluency' ? 'F' : state.style });
+  });
 
   // ---------- header controls ----------
   $('btnNew').addEventListener('click', refreshAll);
@@ -349,7 +383,7 @@
   } else {
     const cfg = savedConfig() || DEFAULT;
     state.topics = cfg.topics.slice(); state.perQ = cfg.perQ; state.titles = cfg.titles;
-    state.style = validStyle(cfg.style); drawStyle();
+    state.style = validStyle(cfg.style); state.ctx = validCtx(cfg.ctx); drawStyle();
     openSetup();
   }
 })();

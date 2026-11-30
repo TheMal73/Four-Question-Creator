@@ -3,6 +3,8 @@
 // and checks for errors, empty output, NaN, undefined, Infinity or null.
 const { TOPICS } = require('../js/questions.js');
 require('../js/exam-questions.js');
+require('../js/vocational-questions.js');
+const CONTEXTS = globalThis.GCSE_CONTEXTS, VOC = globalThis.GCSE_VOCATIONAL;
 
 let failures = 0;
 const ids = new Set();
@@ -24,5 +26,17 @@ for (const t of TOPICS) {
   check(`${t.id} (Foundation)`, t.exam.F, 1000);
   check(`${t.id} (Higher)`, t.exam.H, 1000);
 }
-console.log(`${TOPICS.length} topics checked (fluency, Foundation and Higher), ${failures} failure(s).`);
+// Vocational contexts: every themed topic, in every context, at both tiers.
+let vocCount = 0;
+for (const id of Object.keys(VOC)) {
+  if (!TOPICS.some((t) => t.id === id)) { console.error(`Vocational generator for unknown topic ${id}`); failures++; }
+  for (const P of CONTEXTS) {
+    for (const tier of ['F', 'H']) {
+      if (VOC[id](P, tier) === null) continue; // this context has no version; the app falls back
+      vocCount++;
+      check(`${id} (${P.label}, ${tier})`, () => VOC[id](P, tier), 300);
+    }
+  }
+}
+console.log(`${TOPICS.length} topics checked (fluency, Foundation and Higher), ${vocCount} vocational versions checked, ${failures} failure(s).`);
 process.exit(failures ? 1 : 0);

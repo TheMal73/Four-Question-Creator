@@ -79,6 +79,12 @@ body {
 .seg-btn[aria-pressed="true"] { background: var(--primary); color: var(--primary-text); }
 .seg-btn:focus-visible { outline: 3px solid var(--primary); outline-offset: -3px; }
 
+.ctx-sel {
+  font: inherit; font-size: .88rem; padding: 5px 6px; border-radius: 8px; margin-right: 6px; max-width: 12rem;
+  border: 1px solid var(--border); background: var(--btn); color: var(--text);
+}
+.ctx-sel.muted { color: var(--muted); }
+
 /* ---------- grid ---------- */
 .grid {
   flex: 1; min-height: 0;
@@ -191,6 +197,13 @@ body.has-expanded { overflow: hidden; }
 .quad.expanded .qbody.ctx.n2 { font-size: clamp(1rem, min(2.1vw, 3.6vh), 2.3rem); }
 .quad.expanded .qbody.ctx.n3 { font-size: clamp(.95rem, min(1.8vw, 3vh), 1.9rem); }
 .quad.expanded .qbody.ctx .diagram { height: min(36vh, 7em); }
+
+.vtag {
+  display: inline-block; font-size: .68em; font-weight: 700; letter-spacing: .02em;
+  padding: .12em .65em; border-radius: 999px; margin-bottom: .4em;
+  background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent);
+}
+.ws-q .vtag { color: #333; background: #eee; }
 
 /* ---------- maths typesetting ---------- */
 .mx i, .qans i, .note i, .ins i { font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-size: 1.08em; }

@@ -699,14 +699,14 @@
     let a, b; do { a = R(1, 9); b = R(1, 9); } while (a === b || gcd(a, b) !== 1);
     const k = R(2, 8);
     return {
-      q: EQ([`In a school choir, the ratio of boys to girls is ${a} : ${b}.`, `There are ${b * k} girls in the choir.`, 'How many students are in the choir altogether?']),
+      q: EQ([`In a school choir, the ratio of boys to girls is ${a}&nbsp;:&nbsp;${b}.`, `There are ${b * k} girls in the choir.`, 'How many students are in the choir altogether?']),
       a: EA(`${(a + b) * k}`, [`${b} parts = ${b * k}, so 1 part = ${k}`, `${a + b} parts = ${(a + b) * k}`]),
     };
   }, () => {
     let a, b, c; do { a = R(1, 9); b = R(1, 9); c = R(2, 12); } while (c <= b || gcd(gcd(a, b), c) !== 1);
     const k = R(3, 15) * pick([1, 5]), [n1, n2, n3] = shuffle(NAMES).slice(0, 3);
     return {
-      q: EQ([`${n1}, ${n2} and ${n3} share some money in the ratio ${a} : ${b} : ${c}.`, `${n3} gets £${(c - b) * k} more than ${n2}.`, 'How much money was shared altogether?']),
+      q: EQ([`${n1}, ${n2} and ${n3} share some money in the ratio ${a}&nbsp;:&nbsp;${b}&nbsp;:&nbsp;${c}.`, `${n3} gets £${(c - b) * k} more than ${n2}.`, 'How much money was shared altogether?']),
       a: EA(`£${(a + b + c) * k}`, [`${c} ${M} ${b} = ${c - b} parts = £${(c - b) * k}`, `1 part = £${k}`, `${a + b + c} parts = £${(a + b + c) * k}`]),
     };
   });
@@ -909,5 +909,6 @@
     };
   });
 
-  global.GCSE_EXAM_READY = true;
+  // Shared with vocational-questions.js.
+  global.GCSE_EXAM = { EQ, EA, who, clock, sfOf, mx, pad3, many, NAMES, lcm };
 })(typeof window !== 'undefined' ? window : globalThis);

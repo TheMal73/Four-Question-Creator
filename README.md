@@ -34,6 +34,16 @@ To print exactly what's on screen instead, use your browser's own Print (Ctrl+P 
 
 Every topic has Foundation and Higher versions. Answers show the final answer with brief working. The chosen style is included in shared links and printed worksheets, so you can give different classes different versions of the same starter.
 
+**Vocational contexts:** the **Context** menu next to the style switch sets the theme of the Foundation and Higher questions. This is aimed at FE GCSE resit classes:
+
+- **General:** the standard exam-style contexts.
+- **Mixed vocational:** each question uses a different vocational area.
+- **Construction, Health & social care, IT, Engineering, Animal care, Creative media, Equine, Hair & beauty:** every question is set in that area. Examples include mortar and screed mixes, wheelchair ramp regulations, download-time formulas, coolant dilution, medicine doses by body weight, the horse-weight formula, and colour-to-developer ratios.
+
+Vocational versions exist for 28 topics: fractions, percentages, ratio, rates, rounding and estimation, bounds, standard form, LCM, negative numbers, formulae, straight-line graphs, linear and simultaneous equations, inequalities, area, circles, volume, Pythagoras, trigonometry, averages and probability.
+Other topics, such as surds and factorising, keep their standard exam-style questions.
+Choosing a context while on Fluency switches to Foundation. The context is saved in shared links and used on printed worksheets.
+
 There is also a countdown timer (1–10 minutes) and a light/dark switch.
 
 **Sharing a set:** the chosen topics are saved in the page address (for example `index.html#q=addFrac,expandDouble,percentOf,pythagoras&n=1`).
@@ -57,10 +67,11 @@ topic('myTopic', 'Number', 'My topic name', () => {
 
 `gen()` returns HTML for the question (`q`) and answer (`a`).
 Exam-style versions live in `js/exam-questions.js`: add `exam('myTopic', foundationGen, higherGen)` there.
+Vocational areas and their data (roles, supplies, ratios, ramps and so on) live in `js/vocational-questions.js`.
 Then run the checks:
 
 ```sh
 node tests/generators.test.js
 ```
 
-The script runs every fluency generator 2,000 times (and every Foundation and Higher generator 1,000 times) and checks for errors, `NaN` or `undefined` in the output.
+The script runs every fluency generator 2,000 times (every Foundation and Higher generator 1,000 times, and every vocational version in every area) and checks for errors, `NaN` or `undefined` in the output.
