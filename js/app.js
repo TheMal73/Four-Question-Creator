@@ -6,7 +6,7 @@
   const GROUPS = [...new Set(TOPICS.map((t) => t.group))];
   const DEFAULT = { topics: ['addFrac', 'expandDouble', 'percentOf', 'pythagoras'], perQ: 1, titles: true, style: 'fluency', ctx: 'general' };
   // Question styles: short fluency questions, or exam-style 3-mark questions in context.
-  const STYLES = { fluency: 'Fluency', F: 'Foundation', H: 'Higher' };
+  const STYLES = { fluency: 'Fluency', F: 'Grade 3-4', H: 'Grade 4+' };
   const validStyle = (v) => (v === 'F' || v === 'H' ? v : 'fluency');
   // Vocational contexts for exam-style questions: 'general', 'mixed', or one area's id.
   const CONTEXTS = window.GCSE_CONTEXTS || [];
@@ -223,7 +223,7 @@
     setTimeout(() => { btn.textContent = old; }, 1800);
   });
 
-  // ---------- question style (fluency / exam-style Foundation / Higher) ----------
+  // ---------- question style (fluency / exam-style Grade 3-4 / Grade 4+) ----------
   const styleBtns = [...document.querySelectorAll('.seg-btn')];
   const ctxSel = $('ctxSel');
   ctxSel.innerHTML = '<option value="general">General</option><option value="mixed">Mixed vocational</option>'
@@ -233,7 +233,7 @@
     ctxSel.value = state.ctx;
     ctxSel.classList.toggle('muted', state.style === 'fluency');
     ctxSel.title = state.style === 'fluency'
-      ? 'Contexts apply to Foundation and Higher exam-style questions'
+      ? 'Contexts apply to the Grade 3-4 and Grade 4+ exam-style questions'
       : 'Context for the exam-style questions';
   }
   const current = () => ({ topics: state.topics, perQ: state.perQ, titles: state.titles, style: state.style, ctx: state.ctx });
@@ -244,7 +244,7 @@
   styleBtns.forEach((b) => b.addEventListener('click', () => setStyle(b.dataset.style)));
   ctxSel.addEventListener('change', () => {
     const c = validCtx(ctxSel.value);
-    // Contexts only apply to exam-style questions, so choosing one switches Fluency to Foundation.
+    // Contexts only apply to exam-style questions, so choosing one switches Fluency to Grade 3-4.
     applyConfig({ ...current(), ctx: c, style: c !== 'general' && state.style === 'fluency' ? 'F' : state.style });
   });
 

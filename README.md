@@ -31,12 +31,12 @@ To print exactly what's on screen instead, use your browser's own Print (Ctrl+P 
 **Question styles:** the switch at the top of the screen changes the type of question in all four quadrants:
 
 - **Fluency:** short, quick-fire practice questions.
-- **Foundation:** contextual, multi-step 3-mark questions in a GCSE exam style (similar to Eduqas papers), pitched for Foundation tier.
-- **Higher:** the same style of question, pitched for Higher tier.
+- **Grade 3-4:** contextual, multi-step 3-mark questions in a GCSE exam style (similar to Eduqas papers), aimed at grades 3–4.
+- **Grade 4+:** the same style of question, aimed at grade 4 and above.
 
-Every topic has Foundation and Higher versions. Answers show the final answer with brief working. The chosen style is included in shared links and printed worksheets, so you can give different classes different versions of the same starter.
+Every topic has Grade 3-4 and Grade 4+ versions. Answers show the final answer with brief working. The chosen style is included in shared links and printed worksheets, so you can give different classes different versions of the same starter.
 
-**Vocational contexts:** the **Context** menu next to the style switch sets the theme of the Foundation and Higher questions. This is aimed at FE GCSE resit classes:
+**Vocational contexts:** the **Context** menu next to the style switch sets the theme of the Grade 3-4 and Grade 4+ questions. This is aimed at FE GCSE resit classes:
 
 - **General:** the standard exam-style contexts.
 - **Mixed vocational:** each question uses a different vocational area.
@@ -44,7 +44,7 @@ Every topic has Foundation and Higher versions. Answers show the final answer wi
 
 Vocational versions exist for 28 topics: fractions, percentages, ratio, rates, rounding and estimation, bounds, standard form, LCM, negative numbers, formulae, straight-line graphs, linear and simultaneous equations, inequalities, area, circles, volume, Pythagoras, trigonometry, averages and probability.
 Other topics, such as surds and factorising, keep their standard exam-style questions.
-Choosing a context while on Fluency switches to Foundation. The context is saved in shared links and used on printed worksheets.
+Choosing a context while on Fluency switches to Grade 3-4. The context is saved in shared links and used on printed worksheets.
 
 There is also a countdown timer (1–10 minutes) that sounds a buzzer at zero (mute it with 🔔), a text-size control, and a light/dark switch. The text size and buzzer settings are remembered.
 
@@ -76,4 +76,4 @@ Then run the checks:
 node tests/generators.test.js
 ```
 
-The script runs every fluency generator 2,000 times (every Foundation and Higher generator 1,000 times, and every vocational version in every area) and checks for errors, `NaN` or `undefined` in the output.
+The script runs every fluency generator 2,000 times (every Grade 3-4 and Grade 4+ generator 1,000 times, and every vocational version in every area) and checks for errors, `NaN` or `undefined` in the output.
