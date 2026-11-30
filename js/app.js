@@ -281,12 +281,52 @@
   }
   function stopTimer() { clearInterval(ticking); ticking = null; }
   function resetTimer() { stopTimer(); remaining = Number(timerLen.value); drawTimer(); }
+  // Buzzer: synthesised with the Web Audio API (no sound file). Browsers only allow audio
+  // after a click, so the audio context is created when the timer is started.
+  const soundBtn = $('soundBtn');
+  let audioCtx = null, soundOn = store.get('fqc-sound') !== 'off';
+  function ensureAudio() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) { audioCtx = null; }
+  }
+  function buzz(pulses = 3, len = 0.38) {
+    if (!soundOn || !audioCtx) return;
+    const t0 = audioCtx.currentTime + 0.02;
+    for (let i = 0; i < pulses; i++) {
+      const start = t0 + i * (len + 0.12), g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.exponentialRampToValueAtTime(0.22, start + 0.02);
+      g.gain.setValueAtTime(0.22, start + len - 0.06);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + len);
+      g.connect(audioCtx.destination);
+      [[ 'square', 170 ], [ 'sawtooth', 174 ]].forEach(([type, f]) => {
+        const o = audioCtx.createOscillator();
+        o.type = type; o.frequency.value = f; o.connect(g); o.start(start); o.stop(start + len + 0.02);
+      });
+    }
+  }
+  function drawSound() {
+    soundBtn.textContent = soundOn ? '🔔' : '🔕';
+    soundBtn.setAttribute('aria-pressed', String(soundOn));
+    soundBtn.title = soundOn ? 'Buzzer at zero: on (click to mute)' : 'Buzzer at zero: off (click to turn on)';
+  }
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    store.set('fqc-sound', soundOn ? 'on' : 'off');
+    drawSound();
+    if (soundOn) { ensureAudio(); buzz(1, 0.25); } // short preview so the volume can be checked
+  });
+  drawSound();
+
   timerBtn.addEventListener('click', () => {
+    ensureAudio();
     if (ticking) { stopTimer(); drawTimer(); return; }
     if (remaining === 0) remaining = Number(timerLen.value);
     ticking = setInterval(() => {
       remaining = Math.max(0, remaining - 1);
-      if (remaining === 0) stopTimer();
+      if (remaining === 0) { stopTimer(); buzz(); }
       drawTimer();
     }, 1000);
     drawTimer();
@@ -294,6 +334,24 @@
   $('timerReset').addEventListener('click', resetTimer);
   timerLen.addEventListener('change', resetTimer);
   drawTimer();
+
+  // ---------- question text size ----------
+  const SIZES = [0.7, 0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2];
+  let sizeIdx = SIZES.indexOf(Number(store.get('fqc-size')));
+  if (sizeIdx < 0) sizeIdx = SIZES.indexOf(1);
+  function applySize() {
+    const v = SIZES[sizeIdx];
+    document.documentElement.style.setProperty('--qscale', String(v));
+    $('fsReset').textContent = `${Math.round(v * 100)}%`;
+    $('fsDown').disabled = sizeIdx === 0;
+    $('fsUp').disabled = sizeIdx === SIZES.length - 1;
+    store.set('fqc-size', String(v));
+  }
+  const changeSize = (d) => { sizeIdx = Math.min(SIZES.length - 1, Math.max(0, sizeIdx + d)); applySize(); };
+  $('fsDown').addEventListener('click', () => changeSize(-1));
+  $('fsUp').addEventListener('click', () => changeSize(1));
+  $('fsReset').addEventListener('click', () => { sizeIdx = SIZES.indexOf(1); applySize(); });
+  applySize();
 
   // ---------- printable worksheet ----------
   const printDlg = $('printDlg'), printForm = $('printForm'), sheet = $('printSheet');
@@ -368,6 +426,8 @@
     else if (k === 't') { e.preventDefault(); openSetup(); }
     else if (k === 'f') toggleFullscreen();
     else if (k === 'p') { e.preventDefault(); openPrint(); }
+    else if (k === '-' || k === '_') changeSize(-1);
+    else if (k === '+' || k === '=') changeSize(1);
     else if (['1', '2', '3', '4'].includes(k)) toggleReveal(Number(k) - 1);
   });
 

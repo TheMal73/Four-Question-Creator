@@ -27,6 +27,12 @@
         </select>
         <button type="button" id="timerBtn" class="btn timer-btn" title="Start / pause timer">5:00</button>
         <button type="button" id="timerReset" class="btn ghost" title="Reset timer" aria-label="Reset timer">↺</button>
+        <button type="button" id="soundBtn" class="btn ghost sound-btn" aria-pressed="true" title="Buzzer at zero: on (click to mute)" aria-label="Buzzer at zero">🔔</button>
+      </div>
+      <div class="fontsize" role="group" aria-label="Question text size">
+        <button type="button" id="fsDown" title="Smaller question text (−)" aria-label="Smaller question text">A−</button>
+        <button type="button" id="fsReset" class="fs-level" title="Reset text size to 100%" aria-label="Question text size, click to reset">100%</button>
+        <button type="button" id="fsUp" title="Larger question text (+)" aria-label="Larger question text">A+</button>
       </div>
       <button type="button" id="btnNew" class="btn" title="New questions (N)">New questions</button>
       <button type="button" id="btnAnswers" class="btn primary" title="Show / hide all answers (A)">Show answers</button>
@@ -58,7 +64,7 @@
         </label>
         <label class="check"><input type="checkbox" name="titles" checked> Show topic names on screen</label>
       </div>
-      <p class="hint">Shortcuts: <kbd>A</kbd> answers · <kbd>1</kbd>–<kbd>4</kbd> one answer · <kbd>N</kbd> new questions · <kbd>T</kbd> topics · <kbd>P</kbd> print worksheet · <kbd>F</kbd> fullscreen</p>
+      <p class="hint">Shortcuts: <kbd>A</kbd> answers · <kbd>1</kbd>–<kbd>4</kbd> one answer · <kbd>N</kbd> new questions · <kbd>T</kbd> topics · <kbd>P</kbd> print worksheet · <kbd>F</kbd> fullscreen · <kbd>−</kbd> / <kbd>+</kbd> text size</p>
       <div class="setup-actions">
         <button type="button" id="btnRandomAll" class="btn">Randomise all</button>
         <button type="button" id="btnCopy" class="btn">Copy link to this set</button>

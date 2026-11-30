@@ -21,6 +21,8 @@ Open `index.html` in a browser. There is no build step and no server. You can al
 | Change topics | Topics | `T` |
 | Print a worksheet | Print | `P` |
 | Fullscreen | ⛶ | `F` |
+| Question text size (70%–200%) | A− / A+ (click the % to reset) | `-` / `+` |
+| Buzzer when the timer reaches zero | 🔔 / 🔕 | |
 
 **Printing worksheets:** press **Print** to make an A4 worksheet from the four topics on screen, with new questions.
 You can set the title and the number of questions per topic (4–10), and turn on or off name and date lines, space for working and a separate answer page.
@@ -44,7 +46,7 @@ Vocational versions exist for 28 topics: fractions, percentages, ratio, rates, r
 Other topics, such as surds and factorising, keep their standard exam-style questions.
 Choosing a context while on Fluency switches to Foundation. The context is saved in shared links and used on printed worksheets.
 
-There is also a countdown timer (1–10 minutes) and a light/dark switch.
+There is also a countdown timer (1–10 minutes) that sounds a buzzer at zero (mute it with 🔔), a text-size control, and a light/dark switch. The text size and buzzer settings are remembered.
 
 **Sharing a set:** the chosen topics are saved in the page address (for example `index.html#q=addFrac,expandDouble,percentOf,pythagoras&n=1`).
 Bookmark it or use **Copy link to this set** to reuse a starter. Your last choice is also remembered in the browser.
