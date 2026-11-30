@@ -42,6 +42,8 @@ Every topic has Grade 3-4 and Grade 4+ versions. Answers show the final answer w
 - **Mixed vocational:** each question uses a different vocational area.
 - **Construction, Health & social care, IT, Engineering, Animal care, Creative media, Equine, Hair & beauty:** every question is set in that area. Examples include mortar and screed mixes, wheelchair ramp regulations, download-time formulas, coolant dilution, medicine doses by body weight, the horse-weight formula, and colour-to-developer ratios.
 
+Each area has several scenarios for every kind of question (2–6 options each), plus extra question templates for some topics (for example, journeys as well as work rates). When you ask for a new question, the app avoids the scenarios it used most recently in that area, so the context changes but stays in the same vocational area.
+
 Vocational versions exist for 28 topics: fractions, percentages, ratio, rates, rounding and estimation, bounds, standard form, LCM, negative numbers, formulae, straight-line graphs, linear and simultaneous equations, inequalities, area, circles, volume, Pythagoras, trigonometry, averages and probability.
 Other topics, such as surds and factorising, keep their standard exam-style questions.
 Choosing a context while on Fluency switches to Grade 3-4. The context is saved in shared links and used on printed worksheets.
