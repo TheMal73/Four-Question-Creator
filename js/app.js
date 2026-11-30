@@ -13,7 +13,9 @@
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } },
   };
 
-  const state = { ...DEFAULT, resolved: [], sets: [], revealed: [false, false, false, false] };
+  const state = { ...DEFAULT, resolved: [], sets: [], revealed: [false, false, false, false], expanded: null };
+  const ICON_EXPAND = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7M10 21H3v-7M21 3l-7.5 7.5M3 21l7.5-7.5"/></svg>';
+  const ICON_REDUCE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>';
 
   const $ = (id) => document.getElementById(id);
   const grid = $('grid');
@@ -51,6 +53,7 @@
         <div class="qactions">
           <button type="button" class="qbtn new" title="New question" aria-label="New question for quadrant ${i + 1}">↻</button>
           <button type="button" class="qbtn reveal" aria-pressed="false">Answer</button>
+          <button type="button" class="qbtn expand" aria-pressed="false" title="Enlarge to full screen" aria-label="Enlarge question ${i + 1} to full screen">${ICON_EXPAND}</button>
         </div>
       </div>
       <div class="qbody"></div>
@@ -64,7 +67,26 @@
     const i = Number(s.dataset.i);
     if (e.target.closest('.new')) refresh(i);
     else if (e.target.closest('.reveal')) toggleReveal(i);
+    else if (e.target.closest('.expand')) toggleExpand(i);
   });
+
+  // ---------- enlarge one question ----------
+  function setExpanded(i, on) {
+    const s = grid.children[i], b = s.querySelector('.expand');
+    s.classList.toggle('expanded', on);
+    b.setAttribute('aria-pressed', String(on));
+    b.innerHTML = on ? ICON_REDUCE : ICON_EXPAND;
+    b.title = on ? 'Reduce to normal size (Esc)' : 'Enlarge to full screen';
+    b.setAttribute('aria-label', `${on ? 'Reduce' : 'Enlarge'} question ${i + 1}`);
+  }
+  function toggleExpand(i) {
+    const prev = state.expanded;
+    if (prev !== null) setExpanded(prev, false);
+    state.expanded = prev === i ? null : i;
+    if (state.expanded !== null) setExpanded(i, true);
+    document.body.classList.toggle('has-expanded', state.expanded !== null);
+    grid.children[i].querySelector('.expand').focus();
+  }
 
   function generateSet(id, count) {
     const t = byId.get(id), out = [];
@@ -151,6 +173,7 @@
     refreshAll();
   }
   function openSetup() {
+    if (state.expanded !== null) toggleExpand(state.expanded);
     fillForm({ topics: state.topics, perQ: state.perQ, titles: state.titles });
     if (!setup.open) setup.showModal();
   }
@@ -225,6 +248,7 @@
 
   function openPrint() {
     if (setup.open || !state.resolved.length) return;
+    if (state.expanded !== null) toggleExpand(state.expanded);
     $('printTopics').innerHTML = state.resolved.map((id) => `<li>${esc(byId.get(id).name)}</li>`).join('');
     try {
       const saved = JSON.parse(store.get(PRINT_KEY));
@@ -275,6 +299,7 @@
   // ---------- keyboard ----------
   document.addEventListener('keydown', (e) => {
     if (setup.open || printDlg.open || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Escape' && state.expanded !== null) { e.preventDefault(); toggleExpand(state.expanded); return; }
     if (e.target.closest && e.target.closest('input, select, textarea')) return;
     const k = e.key.toLowerCase();
     if (k === 'a' || k === ' ') { e.preventDefault(); toggleAll(); }

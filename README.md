@@ -16,6 +16,7 @@ Open `index.html` in a browser. There is no build step and no server. You can al
 | Show / hide all answers | Show answers | `A` or `Space` |
 | Show one quadrant's answer | Answer (in that quadrant) | `1`–`4` |
 | New numbers in one quadrant | ↻ (in that quadrant) | |
+| Enlarge one question to full screen, and back | ⤢ (in that quadrant) | `Esc` to reduce |
 | New questions everywhere | New questions | `N` |
 | Change topics | Topics | `T` |
 | Print a worksheet | Print | `P` |
