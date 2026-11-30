@@ -25,6 +25,7 @@
       <button type="button" id="btnNew" class="btn" title="New questions (N)">New questions</button>
       <button type="button" id="btnAnswers" class="btn primary" title="Show / hide all answers (A)">Show answers</button>
       <button type="button" id="btnTopics" class="btn" title="Choose topics (T)">Topics</button>
+      <button type="button" id="btnPrint" class="btn" title="Print a worksheet (P)">Print</button>
       <button type="button" id="btnFull" class="btn ghost" title="Fullscreen (F)" aria-label="Fullscreen">⛶</button>
       <button type="button" id="btnTheme" class="btn ghost" title="Light / dark" aria-label="Toggle dark mode">◐</button>
     </div>
@@ -51,7 +52,7 @@
         </label>
         <label class="check"><input type="checkbox" name="titles" checked> Show topic names on screen</label>
       </div>
-      <p class="hint">Shortcuts: <kbd>A</kbd> answers · <kbd>1</kbd>–<kbd>4</kbd> one answer · <kbd>N</kbd> new questions · <kbd>T</kbd> topics · <kbd>F</kbd> fullscreen</p>
+      <p class="hint">Shortcuts: <kbd>A</kbd> answers · <kbd>1</kbd>–<kbd>4</kbd> one answer · <kbd>N</kbd> new questions · <kbd>T</kbd> topics · <kbd>P</kbd> print worksheet · <kbd>F</kbd> fullscreen</p>
       <div class="setup-actions">
         <button type="button" id="btnRandomAll" class="btn">Randomise all</button>
         <button type="button" id="btnCopy" class="btn">Copy link to this set</button>
@@ -59,6 +60,35 @@
       </div>
     </form>
   </dialog>
+
+  <dialog id="printDlg" aria-labelledby="printTitle">
+    <form id="printForm" method="dialog">
+      <h2 id="printTitle">Print a worksheet</h2>
+      <p class="hint">The worksheet uses the four topics on screen, with new questions:</p>
+      <ol id="printTopics" class="print-topics"></ol>
+      <div class="print-opts">
+        <label>Worksheet title <input name="title" type="text" value="Fluency practice" maxlength="80"></label>
+        <label>Questions per topic
+          <select name="count">
+            <option value="4">4</option>
+            <option value="6" selected>6</option>
+            <option value="8">8</option>
+            <option value="10">10</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" name="nameLine" checked> Name and date lines</label>
+        <label class="check"><input type="checkbox" name="space" checked> Space for working</label>
+        <label class="check"><input type="checkbox" name="answers" checked> Answers on a separate page</label>
+      </div>
+      <p class="hint">Tip: to print exactly what's on screen instead, use your browser's Print (Ctrl+P / ⌘P).</p>
+      <div class="setup-actions">
+        <button type="button" id="printCancel" class="btn">Cancel</button>
+        <button type="submit" class="btn primary">Print worksheet</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="printSheet"></div>
 
   <script src="js/questions.js"></script>
   <script src="js/app.js"></script>

@@ -18,7 +18,12 @@ Open `index.html` in a browser. There is no build step and no server. You can al
 | New numbers in one quadrant | ↻ (in that quadrant) | |
 | New questions everywhere | New questions | `N` |
 | Change topics | Topics | `T` |
+| Print a worksheet | Print | `P` |
 | Fullscreen | ⛶ | `F` |
+
+**Printing worksheets:** press **Print** to make an A4 worksheet from the four topics on screen, with new questions.
+You can set the title and the number of questions per topic (4–10), and turn on or off name and date lines, space for working and a separate answer page.
+To print exactly what's on screen instead, use your browser's own Print (Ctrl+P / ⌘P).
 
 There is also a countdown timer (1–10 minutes) and a light/dark switch.
 

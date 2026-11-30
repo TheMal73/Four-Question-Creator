@@ -218,15 +218,70 @@
   timerLen.addEventListener('change', resetTimer);
   drawTimer();
 
+  // ---------- printable worksheet ----------
+  const printDlg = $('printDlg'), printForm = $('printForm'), sheet = $('printSheet');
+  const PRINT_KEY = 'fqc-print';
+  const esc = (str) => str.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function openPrint() {
+    if (setup.open || !state.resolved.length) return;
+    $('printTopics').innerHTML = state.resolved.map((id) => `<li>${esc(byId.get(id).name)}</li>`).join('');
+    try {
+      const saved = JSON.parse(store.get(PRINT_KEY));
+      if (saved) {
+        printForm.elements.title.value = saved.title || 'Fluency practice';
+        printForm.elements.count.value = String(saved.count || 6);
+        ['nameLine', 'space', 'answers'].forEach((k) => { if (k in saved) printForm.elements[k].checked = saved[k]; });
+      }
+    } catch (e) { /* ignore bad saved options */ }
+    printDlg.showModal();
+  }
+
+  function buildSheet(o) {
+    const sets = state.resolved.map((id) => generateSet(id, o.count));
+    const title = esc(o.title || 'Fluency practice');
+    let html = `<header class="ws-head"><h1>${title}</h1>`
+      + (o.nameLine ? '<div class="ws-name"><span>Name</span><span>Date</span></div>' : '') + '</header>';
+    sets.forEach((set, i) => {
+      html += `<section class="ws-sec c${i + 1}"><h2><span class="ws-num">${i + 1}</span>${esc(byId.get(state.resolved[i]).name)}</h2>`
+        + `<ol class="ws-qs${o.space ? ' space' : ''}">${set.map((qa) => `<li><div class="ws-q">${qa.q}</div></li>`).join('')}</ol></section>`;
+    });
+    if (o.answers) {
+      html += `<section class="ws-answers"><h1>${title}: answers</h1>`
+        + sets.map((set, i) => `<div class="ws-asec c${i + 1}"><h2><span class="ws-num">${i + 1}</span>${esc(byId.get(state.resolved[i]).name)}</h2>`
+          + `<ol>${set.map((qa) => `<li><span class="ws-a">${qa.a}</span></li>`).join('')}</ol></div>`).join('')
+        + '</section>';
+    }
+    sheet.innerHTML = html;
+  }
+
+  printForm.addEventListener('submit', () => {
+    const o = {
+      title: printForm.elements.title.value.trim(),
+      count: Number(printForm.elements.count.value),
+      nameLine: printForm.elements.nameLine.checked,
+      space: printForm.elements.space.checked,
+      answers: printForm.elements.answers.checked,
+    };
+    store.set(PRINT_KEY, JSON.stringify(o));
+    buildSheet(o);
+    // Let the dialog close before the print preview opens.
+    setTimeout(() => { document.body.classList.add('printing-sheet'); window.print(); }, 60);
+  });
+  window.addEventListener('afterprint', () => document.body.classList.remove('printing-sheet'));
+  $('printCancel').addEventListener('click', () => printDlg.close());
+  $('btnPrint').addEventListener('click', openPrint);
+
   // ---------- keyboard ----------
   document.addEventListener('keydown', (e) => {
-    if (setup.open || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (setup.open || printDlg.open || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target.closest && e.target.closest('input, select, textarea')) return;
     const k = e.key.toLowerCase();
     if (k === 'a' || k === ' ') { e.preventDefault(); toggleAll(); }
     else if (k === 'n') refreshAll();
     else if (k === 't') { e.preventDefault(); openSetup(); }
     else if (k === 'f') toggleFullscreen();
+    else if (k === 'p') { e.preventDefault(); openPrint(); }
     else if (['1', '2', '3', '4'].includes(k)) toggleReveal(Number(k) - 1);
   });
 

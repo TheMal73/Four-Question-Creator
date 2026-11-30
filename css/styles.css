@@ -165,8 +165,10 @@ dialog {
   width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 32px);
 }
 dialog::backdrop { background: rgba(10, 12, 18, .55); }
-#setupForm { padding: 20px 22px; }
-#setupForm h2 { margin: 0 0 14px; font-size: 1.3rem; }
+#setupForm, #printForm { padding: 20px 22px; }
+#setupForm h2, #printForm h2 { margin: 0 0 14px; font-size: 1.3rem; }
+#printForm .hint { margin-top: 0; }
+#printForm .print-opts + .hint { margin-top: 14px; }
 .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .pick {
   --accent: var(--c1);
@@ -196,8 +198,68 @@ kbd { font: inherit; font-size: .8em; padding: 1px 5px; border: 1px solid var(--
   .bar h1 { font-size: 1rem; }
 }
 
+/* ---------- print dialog ---------- */
+.print-topics { margin: 6px 0 0; padding-left: 1.4em; font-weight: 600; }
+.print-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; margin-top: 14px; font-size: .95rem; }
+.print-opts label { display: flex; gap: 8px; align-items: center; }
+.print-opts input[type="text"], .print-opts select {
+  font: inherit; font-size: .95rem; padding: 6px 8px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--btn); color: var(--text);
+}
+.print-opts input[type="text"] { flex: 1; min-width: 0; }
+@media (max-width: 720px) { .print-opts { grid-template-columns: 1fr; } }
+
+/* ---------- worksheet (only visible when printing) ---------- */
+#printSheet { display: none; }
+#printSheet { font-size: 11.5pt; color: #000; }
+.ws-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; border-bottom: 2px solid #000; padding-bottom: 3mm; margin-bottom: 5mm; }
+.ws-head h1 { font-size: 18pt; margin: 0; }
+.ws-name { display: flex; gap: 6mm; font-size: 11pt; }
+.ws-name span { display: inline-block; min-width: 42mm; border-bottom: 1px solid #000; padding-bottom: 1mm; }
+.ws-name span:last-child { min-width: 28mm; }
+.ws-sec, .ws-asec { --accent: var(--c1); }
+.ws-sec.c2, .ws-asec.c2 { --accent: var(--c2); }
+.ws-sec.c3, .ws-asec.c3 { --accent: var(--c3); }
+.ws-sec.c4, .ws-asec.c4 { --accent: var(--c4); }
+.ws-sec { margin-bottom: 5mm; }
+.ws-sec h2, .ws-asec h2 { font-size: 13pt; margin: 0 0 2mm; display: flex; align-items: center; gap: 2.5mm; break-after: avoid; }
+.ws-num {
+  flex: none; width: 6.5mm; height: 6.5mm; border-radius: 50%; display: inline-grid; place-items: center;
+  font-size: 10pt; background: var(--accent); color: #fff;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.ws-qs { list-style: none; counter-reset: q; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 5mm; }
+.ws-qs li { counter-increment: q; display: flex; gap: 2mm; break-inside: avoid; border: 1px solid #aaa; border-radius: 2mm; padding: 2.5mm 3mm; }
+.ws-qs.space li { min-height: 34mm; }
+.ws-qs li::before, .ws-asec li::before { content: "(" counter(q, lower-alpha) ")"; font-weight: 700; color: var(--accent); flex: none; }
+.ws-q { flex: 1; min-width: 0; line-height: 1.35; }
+.ws-q .ins { font-size: .9em; color: #333; margin-bottom: 1mm; }
+.ws-q .ins:only-child { font-size: 1em; color: #000; }
+.ws-q .mx { font-size: 1.12em; }
+.ws-q .note { font-size: .82em; color: #444; margin-top: 1mm; }
+.ws-q .diagram { height: 30mm; margin: 1mm 0 0; }
+.ws-q .ptable { font-size: .85em; margin: 1mm 0 0; }
+.ws-q i, .ws-asec i { font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-size: 1.08em; }
+.ws-answers { break-before: page; }
+.ws-answers h1 { font-size: 16pt; margin: 0 0 4mm; }
+.ws-asec { break-inside: avoid; margin-bottom: 5mm; }
+.ws-asec ol { list-style: none; counter-reset: q; padding: 0; margin: 0; columns: 2; column-gap: 8mm; }
+.ws-asec li { counter-increment: q; break-inside: avoid; margin-bottom: 2mm; display: flex; gap: 2mm; align-items: baseline; }
+.ws-asec .reason { font-size: .85em; }
+
 @media print {
+  @page { size: A4; margin: 13mm; }
+  :root, :root:not([data-theme="light"]), :root[data-theme="dark"] {
+    --bg: #fff; --card: #fff; --text: #000; --muted: #444; --border: #999;
+    --ans-bg: #e7f6ec; --ans-fg: #0d5a2a;
+    --c1: #2563eb; --c2: #059669; --c3: #ea580c; --c4: #9333ea;
+    --shadow: none; color-scheme: light;
+  }
   .controls, .qactions { display: none; }
   body { background: #fff; }
   .grid { height: 95vh; }
+  dialog { display: none; }
+  body.printing-sheet { display: block; height: auto; }
+  body.printing-sheet > :not(#printSheet) { display: none !important; }
+  body.printing-sheet #printSheet { display: block; }
 }
