@@ -22,7 +22,7 @@ Open `index.html` in a browser. There is no build step and no server. You can al
 | Print a worksheet | Print | `P` |
 | Fullscreen | ⛶ | `F` |
 | Question text size (70%–200%) | A− / A+ (click the % to reset) | `-` / `+` |
-| Buzzer when the timer reaches zero | 🔔 / 🔕 | |
+| Alarm when the timer reaches zero | 🔔 / 🔕 | |
 | Show or hide the big centre timer | ⏱ | |
 
 **Printing worksheets:** press **Print** to make an A4 worksheet from the four topics on screen, with new questions.
@@ -49,7 +49,7 @@ Vocational versions exist for 28 topics: fractions, percentages, ratio, rates, r
 Other topics, such as surds and factorising, keep their standard exam-style questions.
 Choosing a context while on Fluency switches to Grade 3-4. The context is saved in shared links and used on printed worksheets.
 
-There is also a countdown timer (1–10 minutes), shown as a large circle in the centre of the screen (click it to start or pause; its ring shows the time left, turning orange in the last 30 seconds), that sounds a buzzer at zero (mute it with 🔔), a text-size control, and a light/dark switch. The text size and buzzer settings are remembered.
+There is also a countdown timer (1–10 minutes), shown as a large circle in the centre of the screen (click it to start or pause; its ring shows the time left, turning orange in the last 30 seconds), that plays an alarm three times at zero (click the timer to stop it, or mute it with 🔔). There's also a text-size control and a light/dark switch. The text size and sound settings are remembered.
 
 **Sharing a set:** the chosen topics are saved in the page address (for example `index.html#q=addFrac,expandDouble,percentOf,pythagoras&n=1`).
 Bookmark it or use **Copy link to this set** to reuse a starter. Your last choice is also remembered in the browser.
@@ -80,3 +80,7 @@ node tests/generators.test.js
 ```
 
 The script runs every fluency generator 2,000 times (every Grade 3-4 and Grade 4+ generator 1,000 times, and every vocational version in every area) and checks for errors, `NaN` or `undefined` in the output.
+
+## Timer sound
+
+The end-of-timer alarm is `sounds/timer-end.mp3`. To use a different sound, replace that file with another short MP3 of the same name. If the sound can't play, the app falls back to a built-in buzzer.

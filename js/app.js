@@ -297,7 +297,34 @@
   $('btnBigTimer').addEventListener('click', () => { bigOn = !bigOn; store.set('fqc-bigtimer', bigOn ? 'on' : 'off'); drawBig(); });
   drawBig();
   function stopTimer() { clearInterval(ticking); ticking = null; }
-  function resetTimer() { stopTimer(); remaining = Number(timerLen.value); drawTimer(); }
+  function resetTimer() { stopTimer(); stopAlarm(); remaining = Number(timerLen.value); drawTimer(); }
+
+  // End-of-timer alarm: sounds/timer-end.mp3, played 3 times (about 11 seconds) unless stopped.
+  // If the browser blocks it, the synthesised buzzer is used instead.
+  const alarm = new Audio('sounds/timer-end.mp3');
+  alarm.preload = 'auto';
+  let alarmPlays = 0, primed = false;
+  alarm.addEventListener('ended', () => {
+    alarmPlays -= 1;
+    if (alarmPlays > 0) { alarm.currentTime = 0; alarm.play().catch(() => {}); }
+  });
+  // Browsers (especially on iPads and iPhones) only allow sound that follows a click,
+  // so the alarm is unlocked silently when the timer is first started.
+  function primeAlarm() {
+    if (primed) return;
+    primed = true;
+    alarm.muted = true;
+    alarm.play().then(() => { alarm.pause(); alarm.currentTime = 0; alarm.muted = false; })
+      .catch(() => { alarm.muted = false; });
+  }
+  function playAlarm(times = 3) {
+    if (!soundOn) return;
+    alarmPlays = times;
+    alarm.muted = false;
+    alarm.currentTime = 0;
+    alarm.play().catch(() => buzz());
+  }
+  function stopAlarm() { alarmPlays = 0; alarm.pause(); try { alarm.currentTime = 0; } catch (e) { /* not loaded yet */ } }
   // Buzzer: synthesised with the Web Audio API (no sound file). Browsers only allow audio
   // after a click, so the audio context is created when the timer is started.
   const soundBtn = $('soundBtn');
@@ -333,17 +360,19 @@
     soundOn = !soundOn;
     store.set('fqc-sound', soundOn ? 'on' : 'off');
     drawSound();
-    if (soundOn) { ensureAudio(); buzz(1, 0.25); } // short preview so the volume can be checked
+    if (soundOn) { ensureAudio(); primed = true; playAlarm(1); } else stopAlarm(); // preview so the volume can be checked
   });
   drawSound();
 
   timerBtn.addEventListener('click', () => {
     ensureAudio();
+    primeAlarm();
+    stopAlarm();
     if (ticking) { stopTimer(); drawTimer(); return; }
     if (remaining === 0) remaining = Number(timerLen.value);
     ticking = setInterval(() => {
       remaining = Math.max(0, remaining - 1);
-      if (remaining === 0) { stopTimer(); buzz(); }
+      if (remaining === 0) { stopTimer(); playAlarm(); }
       drawTimer();
     }, 1000);
     drawTimer();
