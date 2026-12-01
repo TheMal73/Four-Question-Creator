@@ -50,10 +50,10 @@ body {
   padding: 8px 16px;
 }
 .bar h1 { margin: 0; font-size: 1.15rem; font-weight: 700; letter-spacing: -.01em; }
-.controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.controls { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
 .btn {
   font: inherit; font-size: .9rem; cursor: pointer;
-  padding: 6px 12px; border-radius: 8px;
+  padding: 6px 10px; border-radius: 8px;
   background: var(--btn); color: var(--text); border: 1px solid var(--border);
 }
 .btn:hover { background: var(--btn-hover); }
@@ -92,6 +92,42 @@ body {
 .fontsize button:hover:not(:disabled) { background: var(--btn-hover); }
 .fontsize button:disabled { opacity: .4; cursor: default; }
 .fontsize .fs-level { font-weight: 500; font-variant-numeric: tabular-nums; min-width: 3.4em; color: var(--muted); }
+
+/* ---------- big centre timer ---------- */
+.stage { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
+:root { --bt-size: clamp(116px, 17vmin, 190px); }
+.big-timer {
+  --p: 1; --ring: var(--primary);
+  display: none; position: absolute; z-index: 20; left: 50%; top: calc(50% - 6px); transform: translate(-50%, -50%);
+  width: var(--bt-size); height: var(--bt-size); border-radius: 50%; padding: 0; cursor: pointer;
+  border: 0; font: inherit; color: var(--text);
+  background: conic-gradient(var(--ring) calc(var(--p) * 1turn), var(--border) 0);
+  box-shadow: 0 0 0 6px var(--bg), 0 6px 24px rgba(0, 0, 0, .18);
+  flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+.big-timer::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: var(--card); }
+.big-timer > span { position: relative; }
+.bigtimer-on .big-timer { display: flex; }
+.bt-time { font-size: calc(var(--bt-size) * .27); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: -.02em; }
+.bt-hint { font-size: calc(var(--bt-size) * .09); color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.big-timer:focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; }
+.big-timer.warn { --ring: #ea580c; }
+.big-timer.warn .bt-time { color: #ea580c; }
+.big-timer.done { --ring: #dc2626; animation: bt-pulse 1s ease-in-out infinite; }
+.big-timer.done .bt-time, .big-timer.done .bt-hint { color: #dc2626; }
+@keyframes bt-pulse { 50% { transform: translate(-50%, -50%) scale(1.06); } }
+/* Keep the buttons and titles nearest the centre clear of the timer. */
+.bigtimer-on .quad.c3 .qhead { padding-right: calc(var(--bt-size) / 2 + 4px); }
+.bigtimer-on .quad.c4 .qhead { padding-left: calc(var(--bt-size) / 2 + 8px); }
+.bigtimer-on .quad.c1 .marks { margin-right: calc(var(--bt-size) / 2 - 6px); }
+/* The big timer has its own start/pause, so the small header one is hidden while it shows. */
+.bigtimer-on #timerBtn { display: none; }
+/* When a question is enlarged, the timer moves to the bottom-right corner. */
+body.has-expanded .big-timer { position: fixed; z-index: 60; left: auto; top: auto; right: 28px; bottom: 28px; transform: none; --bt-size: 120px; }
+body.has-expanded .big-timer.done { animation: none; }
+.bigtimer-on .quad.expanded .marks { margin-right: 140px; }
+.bigtimer-on .quad.expanded .qans { margin-right: 160px; }
+#btnBigTimer[aria-pressed="false"] { opacity: .55; }
 
 /* ---------- grid ---------- */
 .grid {
@@ -180,6 +216,9 @@ body.has-expanded { overflow: hidden; }
 .quad.expanded.expanded:has(.qans:not([hidden])) .qbody.n3 .diagram { height: min(28vh, 7em); }
 .quad.expanded .qans { font-size: calc(clamp(1.2rem, min(3.6vw, 6vh), 4rem) * var(--qscale, 1)); margin: 0 16px 16px; padding: 12px 20px; }
 @media (max-width: 720px) {
+  .big-timer { position: fixed; left: auto; top: auto; right: 14px; bottom: 14px; transform: none; --bt-size: 104px; }
+  .big-timer.done { animation: none; }
+  .bigtimer-on .quad.c3 .qhead, .bigtimer-on .quad.c4 .qhead { padding-left: 12px; padding-right: 10px; }
   .quad.expanded { inset: 0; border-radius: 0; }
   .quad.expanded .qbody { flex: 1 1 auto; font-size: calc(1.9rem * var(--qscale, 1)); padding: 10px 16px; }
 }
@@ -346,7 +385,7 @@ kbd { font: inherit; font-size: .8em; padding: 1px 5px; border: 1px solid var(--
     --c1: #2563eb; --c2: #059669; --c3: #ea580c; --c4: #9333ea;
     --shadow: none; color-scheme: light;
   }
-  .controls, .qactions { display: none; }
+  .controls, .qactions, .big-timer { display: none !important; }
   body { background: #fff; }
   .grid { height: 95vh; }
   dialog { display: none; }

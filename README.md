@@ -23,6 +23,7 @@ Open `index.html` in a browser. There is no build step and no server. You can al
 | Fullscreen | ⛶ | `F` |
 | Question text size (70%–200%) | A− / A+ (click the % to reset) | `-` / `+` |
 | Buzzer when the timer reaches zero | 🔔 / 🔕 | |
+| Show or hide the big centre timer | ⏱ | |
 
 **Printing worksheets:** press **Print** to make an A4 worksheet from the four topics on screen, with new questions.
 You can set the title and the number of questions per topic (4–10), and turn on or off name and date lines, space for working and a separate answer page.
@@ -40,7 +41,7 @@ Every topic has Grade 3-4 and Grade 4+ versions. Answers show the final answer w
 
 - **General:** the standard exam-style contexts.
 - **Mixed vocational:** each question uses a different vocational area.
-- **Construction, Health & social care, IT, Engineering, Animal care, Creative media, Equine, Hair & beauty:** every question is set in that area. Examples include mortar and screed mixes, wheelchair ramp regulations, download-time formulas, coolant dilution, medicine doses by body weight, the horse-weight formula, and colour-to-developer ratios.
+- **Construction, Health & social care, IT, Engineering, Animal care, Creative media, Equine, Hair & beauty, Sport, Business studies:** every question is set in that area. Examples include mortar and screed mixes, wheelchair ramp regulations, download-time formulas, coolant dilution, medicine doses by body weight, the horse-weight formula, and colour-to-developer ratios.
 
 Each area has several scenarios for every kind of question (2–6 options each), plus extra question templates for some topics (for example, journeys as well as work rates). When you ask for a new question, the app avoids the scenarios it used most recently in that area, so the context changes but stays in the same vocational area.
 
@@ -48,7 +49,7 @@ Vocational versions exist for 28 topics: fractions, percentages, ratio, rates, r
 Other topics, such as surds and factorising, keep their standard exam-style questions.
 Choosing a context while on Fluency switches to Grade 3-4. The context is saved in shared links and used on printed worksheets.
 
-There is also a countdown timer (1–10 minutes) that sounds a buzzer at zero (mute it with 🔔), a text-size control, and a light/dark switch. The text size and buzzer settings are remembered.
+There is also a countdown timer (1–10 minutes), shown as a large circle in the centre of the screen (click it to start or pause; its ring shows the time left, turning orange in the last 30 seconds), that sounds a buzzer at zero (mute it with 🔔), a text-size control, and a light/dark switch. The text size and buzzer settings are remembered.
 
 **Sharing a set:** the chosen topics are saved in the page address (for example `index.html#q=addFrac,expandDouble,percentOf,pythagoras&n=1`).
 Bookmark it or use **Copy link to this set** to reuse a starter. Your last choice is also remembered in the browser.

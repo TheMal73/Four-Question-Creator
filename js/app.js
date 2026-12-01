@@ -274,11 +274,28 @@
   const timerBtn = $('timerBtn'), timerLen = $('timerLen');
   let remaining = Number(timerLen.value), ticking = null;
   const fmtTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  // Big timer in the centre of the screen, with a ring showing the time left.
+  const bigTimer = $('bigTimer');
   function drawTimer() {
     timerBtn.textContent = (ticking ? '⏸ ' : '▶ ') + fmtTime(remaining);
     timerBtn.classList.toggle('done', remaining === 0);
     timerBtn.classList.toggle('running', !!ticking);
+    const total = Number(timerLen.value), started = ticking || remaining < total;
+    bigTimer.querySelector('.bt-time').textContent = fmtTime(remaining);
+    bigTimer.querySelector('.bt-hint').textContent = remaining === 0 ? "Time's up!" : ticking ? 'Pause' : started ? 'Paused' : 'Start';
+    bigTimer.style.setProperty('--p', String(remaining === 0 ? 1 : total ? remaining / total : 0));
+    bigTimer.classList.toggle('running', !!ticking);
+    bigTimer.classList.toggle('warn', remaining > 0 && remaining <= 30 && started);
+    bigTimer.classList.toggle('done', remaining === 0);
   }
+  bigTimer.addEventListener('click', () => timerBtn.click());
+  let bigOn = store.get('fqc-bigtimer') !== 'off';
+  function drawBig() {
+    document.body.classList.toggle('bigtimer-on', bigOn);
+    $('btnBigTimer').setAttribute('aria-pressed', String(bigOn));
+  }
+  $('btnBigTimer').addEventListener('click', () => { bigOn = !bigOn; store.set('fqc-bigtimer', bigOn ? 'on' : 'off'); drawBig(); });
+  drawBig();
   function stopTimer() { clearInterval(ticking); ticking = null; }
   function resetTimer() { stopTimer(); remaining = Number(timerLen.value); drawTimer(); }
   // Buzzer: synthesised with the Web Audio API (no sound file). Browsers only allow audio

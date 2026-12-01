@@ -38,12 +38,19 @@
       <button type="button" id="btnAnswers" class="btn primary" title="Show / hide all answers (A)">Show answers</button>
       <button type="button" id="btnTopics" class="btn" title="Choose topics (T)">Topics</button>
       <button type="button" id="btnPrint" class="btn" title="Print a worksheet (P)">Print</button>
+      <button type="button" id="btnBigTimer" class="btn ghost" aria-pressed="true" title="Show / hide the big timer in the centre" aria-label="Big centre timer">⏱</button>
       <button type="button" id="btnFull" class="btn ghost" title="Fullscreen (F)" aria-label="Fullscreen">⛶</button>
       <button type="button" id="btnTheme" class="btn ghost" title="Light / dark" aria-label="Toggle dark mode">◐</button>
     </div>
   </header>
 
-  <main id="grid" class="grid" aria-live="polite"></main>
+  <div class="stage">
+    <main id="grid" class="grid" aria-live="polite"></main>
+    <button type="button" id="bigTimer" class="big-timer" title="Start / pause the timer" aria-label="Countdown timer: click to start or pause">
+      <span class="bt-time">5:00</span>
+      <span class="bt-hint">Start</span>
+    </button>
+  </div>
 
   <dialog id="setup" aria-labelledby="setupTitle">
     <form id="setupForm" method="dialog">

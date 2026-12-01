@@ -735,6 +735,137 @@
     },
   };
 
+  // ===================== SPORT AND BUSINESS STUDIES =====================
+  CONTEXTS.push({
+    id: 'sport', label: 'Sport',
+    roles: ['a sports coaching student', 'an assistant fitness instructor', 'a leisure centre assistant', 'a trainee personal trainer', 'a groundskeeping apprentice'],
+    buy: [{ one: 'football', many: 'footballs', price: [8, 20] }, { one: 'pack of training cones', many: 'packs of training cones', price: [6, 15] },
+      { one: 'resistance band', many: 'resistance bands', price: [5, 12] }, { one: 'netball', many: 'netballs', price: [10, 25] },
+      { one: 'first-aid kit', many: 'first-aid kits', price: [12, 30] }, { one: 'skipping rope', many: 'skipping ropes', price: [3, 8] },
+      { one: 'tube of tennis balls', many: 'tubes of tennis balls', price: [3, 7] }, { one: 'set of bibs', many: 'sets of bibs', price: [15, 35] }],
+    pay: [{ role: 'leisure centre assistant', rate: [10.5, 12.5] }, { role: 'assistant football coach', rate: [11, 16] }, { role: 'lifeguard', rate: [10.5, 13] }],
+    service: [{ who: 'A personal trainer', fee: 'joining fee', fixed: [20, 50], rate: [25, 45], unit: 'session' },
+      { who: 'A sports hall', fee: 'booking fee', fixed: [10, 25], rate: [30, 60], unit: 'hour' },
+      { who: 'A minibus hire company', fee: 'booking fee', fixed: [25, 50], rate: [40, 70], unit: 'day' }],
+    mix: [{ what: 'a sports drink', a: 'water', b: 'squash', unit: 'ml', ratios: [[4, 1], [5, 1], [6, 1]] },
+      { what: 'a football squad', items: 'players', a: 'forwards', b: 'defenders', unit: '', ratios: [[2, 3], [3, 4], [1, 2]] },
+      { what: 'a sports club budget', a: 'kit', b: 'coaching', unit: '£', ratios: [[2, 3], [3, 5], [1, 2]] }],
+    stock: [{ container: 'store cupboard', items: 'tennis balls', range: [60, 240] }, { container: 'vending machine', items: 'sports drinks', range: [48, 180], did: 'sold', does: 'sells' },
+      { container: 'equipment store', items: 'training cones', range: [40, 160] }],
+    rect: [{ what: 'a gym floor', cover: 'rubber gym flooring', pack: 'pack', packArea: [1, 2, 2.5], price: [30, 70] },
+      { what: 'a five-a-side pitch', cover: 'artificial turf', pack: 'roll', packArea: [20, 25, 40], price: [200, 400], l: [30, 40], w: [20, 25], scale: 4 },
+      { what: 'a changing room wall', cover: 'waterproof paint', pack: 'tin', packArea: [8, 10], price: [25, 40], w: [2.4, 2.8] }],
+    circle: [{ what: 'a circular trampoline', unit: 'm', r: [1.5, 2.5], edge: 'safety padding', edgePrice: [10, 20], cover: 'jumping-mat fabric', coverPrice: [15, 30] },
+      { what: 'the centre circle on a football pitch', unit: 'm', r: [9, 9.5], edge: 'line-marking tape', edgePrice: [1, 3], cover: 'grass seed', coverPrice: [1, 3] },
+      { what: 'a circular crash mat at a climbing wall', unit: 'm', r: [1.5, 3], edge: 'protective edging', edgePrice: [8, 15], cover: 'crash-mat foam', coverPrice: [40, 70] }],
+    box: [{ what: 'a swimming pool', unit: 'm', l: [20, 25], w: [8, 12], d: [1.2, 1.8], fill: 'water', perM3: [2, 3] },
+      { what: 'an ice bath', unit: 'cm', l: [100, 150], w: [50, 70], d: [40, 60], fill: 'cold water', litres: true }],
+    cyl: [{ what: 'a cylindrical hot tub at a leisure centre', r: [0.9, 1.1], h: [0.8, 1], rate: [15, 30] },
+      { what: 'a cylindrical water tank for watering a pitch', r: [0.8, 1.2], h: [1.5, 2], rate: [20, 40] }],
+    diag: [{ what: 'a rectangular five-a-side pitch', a: 'width', b: 'length', find: 'the diagonal', unit: 'm', aR: [25, 30], bR: [35, 45] },
+      { what: 'a rectangular badminton court', a: 'width', b: 'length', find: 'the diagonal', unit: 'cm', aR: [600, 620], bR: [1330, 1350] },
+      { what: 'a rectangular gym mat', a: 'width', b: 'length', find: 'the diagonal', unit: 'cm', aR: [60, 100], bR: [150, 200] }],
+    slope: [{ thing: 'A treadmill belt', rise: 'the height the belt rises', Lr: [140, 180], unit: 'cm', angle: [2, 10],
+      limitText: 'For this training plan, the treadmill incline must be no more than 8°.', limit: 8, min: false, h: [10, 25], d: [130, 170], riseWord: 'A treadmill belt rises', overWord: 'over a horizontal distance of' },
+    { thing: 'A dry ski slope', rise: 'the vertical height of the slope', Lr: [100, 300], unit: 'm', angle: [8, 30],
+      limitText: "A beginners' slope should be less than 15°.", limit: 15, min: false, h: [20, 80], d: [100, 250], riseWord: 'A dry ski slope rises', overWord: 'over a horizontal distance of' },
+    { thing: 'A skateboard ramp', rise: 'the height of the ramp', Lr: [2, 4], unit: 'm', angle: [10, 35],
+      limitText: 'For beginners, the ramp angle should be no more than 20°.', limit: 20, min: false, h: [0.5, 1.5], d: [2, 4], riseWord: 'A skateboard ramp rises', overWord: 'over a horizontal distance of' }],
+    data: [{ what: 'the times, in seconds, of some 400 m runners', range: [55, 75] }, { what: 'the number of people using a gym each hour', range: [12, 40] },
+      { what: 'the resting heart rates, in beats per minute, of some athletes', range: [45, 70] }],
+    freq: [{ label: 'Goals scored per match', start: 0 }, { label: 'Gym visits per week', start: 1 }, { label: 'Injuries per month', start: 0 }],
+    prob: [{ container: 'kit bag', items: 'bibs', a: 'orange', b: 'green' }, { container: 'squad', items: 'players', a: 'left-footed', b: 'right-footed' },
+      { container: 'box', items: 'tennis balls', a: 'flat', b: 'good' }],
+    tol: [{ what: "A sprinter's time", unit: 'seconds', range: [10, 13], nearest: 0.1 }, { what: 'A long jump', unit: 'cm', range: [400, 650], nearest: 1 },
+      { what: 'A javelin throw', unit: 'm', range: [30, 60], nearest: 0.1 }],
+    sched: [{ a: 'The pitch is mowed', b: 'the pitch lines are repainted', unit: 'days', pool: [3, 4, 5, 6, 7, 10] },
+      { a: 'Runner A completes a lap', b: 'runner B completes a lap', unit: 'seconds', pool: [60, 72, 75, 80, 90, 96], max: 1200 }],
+    pairs: [{ a: 'cones', b: 'marker discs' }, { a: 'water bottles', b: 'bottle carriers' }],
+    temp: [tempQ('at an outdoor athletics track', [2, 7], [3, 10]), tempQ('on the surface of an ice rink', [7, 9], [-5, -2])],
+    change: [{ what: 'The number of members at a gym', range: [200, 800] }, { what: 'The cost of a season ticket', range: [200, 600] },
+      { what: 'The attendance at a football match', range: [400, 2000] }],
+    depreciate: [{ item: 'a rowing machine', value: [800, 2500], rate: [15, 25] }, { item: 'a club minibus', value: [15000, 35000], rate: [12, 20] },
+      { item: 'a set of gym equipment', value: [10000, 30000], rate: [15, 25] }],
+    rate: [{ worker: 'swimming teacher', verb: 'assess', unit: 'swimmers', per: [8, 15] }, { worker: 'kit manager', verb: 'wash', unit: 'kits', per: [10, 20] },
+      { worker: 'fitness instructor', verb: 'carry out', unit: 'fitness tests', per: [3, 6] }],
+    journey: [{ who: 'A team coach', from: 'the college', to: 'an away match' }, { who: 'A cyclist', from: 'home', to: 'the velodrome', speed: [20, 32] }],
+    sf: [sfCost((n) => `A sports brand sells ${n} football shirts in a year.`, [2500, 6000]), sfCost((n) => `A stadium sells ${n} tickets in a season.`, [1500, 4500])],
+    formulaH: [() => {
+      const age = R(16, 45), max = 220 - age, lo = Math.round(max * 0.6), hi = Math.round(max * 0.7);
+      return {
+        paras: ['A person\'s maximum heart rate, in beats per minute, can be estimated using', mx('maximum heart rate = 220 − age'), 'A fat-burning training zone is from 60% to 70% of the maximum heart rate.', `Work out the training zone for a ${age}-year-old. Give each value to the nearest beat per minute.`],
+        ans: `${lo} to ${hi} bpm`, work: [`maximum = 220 ${M} ${age} = ${max}`, `60% of ${max} = ${dp(max * 0.6, 1)}`, `70% of ${max} = ${dp(max * 0.7, 1)}`],
+      };
+    }, () => {
+      const [act, met] = pick([['running', 10], ['cycling', 7.5], ['swimming', 6], ['brisk walking', 4.3]]), w = R(55, 90), mins = pick([30, 45, 60, 90]), kcal = met * w * (mins / 60);
+      return {
+        paras: ['The energy, in kcal, used during exercise can be estimated using', mx(`kcal = MET ${TIMES} weight in kg ${TIMES} time in hours`), `The MET value for ${act} is ${num(met)}.`, `A person weighing ${w} kg goes ${act} for ${mins} minutes. Work out the energy used, to the nearest kcal.`],
+        ans: `${num(Math.round(kcal))} kcal`, work: [`${mins} minutes = ${num(mins / 60)} hours`, `${num(met)} ${TIMES} ${w} ${TIMES} ${num(mins / 60)} = ${dp(kcal, 1)}`],
+      };
+    }],
+  }, {
+    id: 'business', label: 'Business studies',
+    roles: ['a business admin apprentice', 'a retail assistant', 'a trainee accountant', 'a marketing assistant', 'an office junior'],
+    buy: [{ one: 'ream of printer paper', many: 'reams of printer paper', price: [3, 6] }, { one: 'box of envelopes', many: 'boxes of envelopes', price: [4, 9] },
+      { one: 'ink cartridge', many: 'ink cartridges', price: [15, 35] }, { one: 'office chair', many: 'office chairs', price: [40, 120] },
+      { one: 'pack of sticky notes', many: 'packs of sticky notes', price: [2, 5] }, { one: 'box of pens', many: 'boxes of pens', price: [3, 8] }],
+    pay: [{ role: 'business admin apprentice', rate: [7, 10.5] }, { role: 'retail assistant', rate: [10.5, 12.5] }, { role: 'customer service adviser', rate: [11, 13.5] }],
+    service: [{ who: 'A courier company', fee: 'collection charge', fixed: [5, 15], rate: [3, 8], unit: 'parcel' },
+      { who: 'An accountant', fee: 'set-up fee', fixed: [50, 150], rate: [40, 80], unit: 'hour' },
+      { who: 'A printing company', fee: 'design fee', fixed: [30, 80], rate: [2, 5], unit: 'poster' }],
+    mix: [{ what: 'the profit of a business', a: 'Partner A', b: 'Partner B', unit: '£', to: true, ratios: [[3, 2], [2, 1], [5, 3], [4, 3]],
+      intro: (ra, rb) => `Two partners, A and B, share the profit of their business in the ratio ${ra}&nbsp;:&nbsp;${rb}.`, total: (v) => `The profit this year is ${money(v)}.` },
+    { what: 'a staff team', items: 'staff', a: 'full-time staff', b: 'part-time staff', unit: '', ratios: [[3, 2], [2, 1], [5, 3]] },
+    { what: 'a marketing budget', a: 'online adverts', b: 'print adverts', unit: '£', ratios: [[3, 1], [5, 2], [2, 1]] }],
+    stock: [{ container: 'warehouse', items: 'boxes of stock', range: [200, 800] }, { container: 'shop', items: 'T-shirts', range: [60, 240], did: 'sold', does: 'sells' },
+      { container: 'stockroom', items: 'reams of paper', range: [50, 200] }],
+    rect: [{ what: 'an office floor', cover: 'carpet tiles', pack: 'box', packArea: [4, 5], price: [30, 60] },
+      { what: 'a shop floor', cover: 'vinyl flooring', pack: 'pack', packArea: [2, 2.5], price: [25, 45] },
+      { what: 'a shop window', cover: 'printed window vinyl', pack: 'sheet', packArea: [1, 1.5, 2], price: [15, 30], w: [2, 2.5] }],
+    circle: [{ what: 'a circular display table in a shop', unit: 'm', r: [0.6, 1.2], edge: 'LED trim', edgePrice: [8, 15], cover: 'branded vinyl', coverPrice: [20, 40] },
+      { what: 'a circular logo sign', unit: 'cm', r: [30, 60], edge: 'chrome trim', edgePrice: [5, 10], cover: null }],
+    box: [{ what: 'a cardboard shipping box', unit: 'cm', l: [30, 60], w: [20, 40], d: [20, 40], fill: 'packing space', litres: true },
+      { what: 'a self-storage unit', unit: 'm', l: [2, 6], w: [2, 2.4], d: [2, 2.5], fill: 'storage', perM3: [5, 12] }],
+    cyl: [{ what: 'a cylindrical water-cooler bottle for an office', r: [0.13, 0.15], h: [0.4, 0.5], rate: [2, 4] }],
+    diag: [{ what: 'a rectangular shop sign', a: 'height', b: 'width', find: 'the diagonal', unit: 'cm', aR: [40, 80], bR: [150, 250] },
+      { what: 'a rectangular office', a: 'width', b: 'length', find: 'the diagonal', unit: 'm', aR: [4, 8], bR: [6, 12] }],
+    slope: [{ thing: 'An access ramp at a shop entrance', rise: 'the height of the step it covers', Lr: [1.5, 4], unit: 'm', angle: [3, 12],
+      limitText: 'Building regulations say an access ramp must slope at no more than 5°.', limit: 5, min: false, h: [0.15, 0.4], d: [2, 5], riseWord: 'An access ramp rises', overWord: 'over a horizontal distance of' },
+    { thing: 'A roller conveyor in a warehouse', rise: 'the height it lowers parcels by', Lr: [3, 6], unit: 'm', angle: [4, 15],
+      limitText: 'Parcels move too fast if the conveyor is steeper than 10°.', limit: 10, min: false, h: [0.3, 1], d: [3, 6], riseWord: 'A roller conveyor drops', overWord: 'over a horizontal distance of' }],
+    data: [{ what: 'the number of sales made each day', range: [12, 40] }, { what: 'the daily takings, in pounds, of a small café', range: [180, 420] },
+      { what: 'the number of customer complaints each week', range: [2, 15] }],
+    freq: [{ label: 'Items bought per customer', start: 1 }, { label: 'Sick days per employee', start: 0 }, { label: 'Complaints per day', start: 0 }],
+    prob: [{ container: 'batch', items: 'orders', a: 'late', b: 'on-time' }, { container: 'box', items: 'returned items', a: 'damaged', b: 'undamaged' },
+      { container: 'survey', items: 'customers', a: 'unhappy', b: 'happy' }],
+    tol: [{ what: "A parcel's weight", unit: 'kg', range: [2, 20], nearest: 0.1 }, { what: 'A shelf', unit: 'cm', range: [80, 150], nearest: 1 }],
+    sched: [{ a: 'Stock is delivered', b: 'stock is counted', unit: 'days', pool: [3, 4, 5, 6, 7, 10] },
+      { a: 'Staff meetings are held', b: 'staff training sessions are held', unit: 'weeks', pool: [2, 3, 4, 6] }],
+    pairs: [{ a: 'envelopes', b: 'stamps' }, { a: 'gift boxes', b: 'gift bags' }],
+    temp: [tempQ('in an unheated warehouse', [2, 6], [3, 9]), tempQ('in a frozen-food storage unit after a fault', [18, 22], [-8, -2])],
+    change: [{ what: 'The number of online orders each week', range: [100, 500] }, { what: 'The price of a share in a company, in pence,', range: [100, 400] },
+      { what: 'The number of customers visiting a shop each day', range: [80, 300] }],
+    depreciate: [{ item: 'a delivery van', value: [15000, 30000], rate: [15, 25] }, { item: 'a set of office computers', value: [5000, 15000], rate: [20, 35] },
+      { item: 'a coffee machine for a café', value: [2000, 6000], rate: [15, 25] }],
+    rate: [{ worker: 'warehouse operative', verb: 'pick', unit: 'orders', per: [20, 40] }, { worker: 'call-centre adviser', verb: 'answer', unit: 'calls', per: [8, 15] },
+      { worker: 'cashier', verb: 'serve', unit: 'customers', per: [20, 35] }],
+    journey: [{ who: 'A sales representative', from: 'head office', to: 'a client meeting' }, { who: 'A delivery driver', from: 'the warehouse', to: 'a customer' }],
+    sf: [sfCost((n) => `A company sells ${n} phone cases in a year.`, [300, 900]), sfCost((n) => `An online shop posts ${n} parcels in a year.`, [150, 400])],
+    formulaH: [() => {
+      const q = R(5, 50) * 10, d = R(2, 10), F = q * d, v = R(2, 12), p = v + d;
+      return {
+        paras: ['A business works out its break-even point (the number of items it must sell to cover its costs) using', mx(`break-even point = ${fracHTML('fixed costs', 'selling price − variable cost per item')}`), `Fixed costs are £${num(F)}. Each item sells for £${p} and costs £${v} to make.`, 'How many items must be sold to break even?'],
+        ans: `${num(q)} items`, work: [`£${p} ${M} £${v} = £${d} per item`, `${num(F)} ${DIV} ${d} = ${num(q)}`],
+      };
+    }, () => {
+      const rev = R(20, 90) * 1000, cos = Math.round(rev * R(40, 80) / 100 / 100) * 100, gp = rev - cos, m = (gp / rev) * 100;
+      return {
+        paras: ['Gross profit margin is worked out using', mx(`gross profit margin = ${fracHTML('gross profit', 'revenue')} ${TIMES} 100`), 'where gross profit = revenue − cost of sales.', `A shop has revenue of ${money(rev)} and cost of sales of ${money(cos)}. Work out its gross profit margin, to 1 decimal place.`],
+        ans: `${dp(m, 1)}%`, work: [`gross profit = ${money(rev)} ${M} ${money(cos)} = ${money(gp)}`, `${num(gp)} ${DIV} ${num(rev)} ${TIMES} 100 = ${dp(m, 2)}%`],
+      };
+    }],
+  });
+
   // Merge the extra scenarios into each pack (every field becomes a list of options).
   for (const P of CONTEXTS) {
     for (const Xtra of [EXTRA[P.id] || {}, EXTRA2[P.id] || {}]) {
@@ -817,7 +948,7 @@
       };
     }
     const s = get(P, 'stock');
-    let k = 1; while (lD * k < s.range[0] / 2) k++;
+    let k = 1; while (lD * k < s.range[0] / 2 || lN * k < 4) k++;
     k += R(0, 3);
     const N = lD * k, left = lN * k;
     return {
@@ -933,12 +1064,13 @@
 
   // Ratio wording that reads naturally for amounts of stuff, money, or counts of items.
   const mixWhat = (m) => m.what.replace(/^(a|an|the) /, '');
-  const amt = (m, v, part) => (m.unit === '' ? `${num(v)} ${part}` : m.unit === '£' ? `${money(v)} on ${part}` : `${qty(m.unit, v)} of ${part}`);
-  const totalLine = (P, m, v) => (m.unit === '' ? `${cap(m.what)} contains ${num(v)} ${m.items} in total.` : m.unit === '£' ? `${cap(m.what)} is ${money(v)} in total.` : `${person(P)} makes ${qty(m.unit, v)} of ${mixWhat(m)}.`);
-  const askBoth = (m) => (m.unit === '' ? `How many ${m.a} and how many ${m.b} are there?` : m.unit === '£' ? `How much is spent on ${m.a} and how much on ${m.b}?` : `How much ${m.a} and how much ${m.b} are needed?`);
-  const moreLine = (m, v, more, less) => (m.unit === '' ? `There are ${num(v)} more ${more} than ${less}.` : m.unit === '£' ? `${money(v)} more is spent on ${more} than on ${less}.` : `There is ${qty(m.unit, v)} more ${more} than ${less}.`);
-  const useLine = (P, m, v) => (m.unit === '' ? `There are ${num(v)} ${m.a}.` : m.unit === '£' ? `${money(v)} is spent on ${m.a}.` : `${person(P)} uses ${qty(m.unit, v)} of ${m.a}.`);
-  const askB = (m) => (m.unit === '' ? `(a) How many ${m.b} are there?` : m.unit === '£' ? `(a) How much is spent on ${m.b}?` : `(a) How much ${m.b} is needed?`);
+  const intro = (m, ra, rb) => (m.intro ? m.intro(ra, rb) : `In ${m.what}, the ratio of ${m.a} to ${m.b} is ${ra}&nbsp;:&nbsp;${rb}.`);
+  const amt = (m, v, part) => (m.to ? `${money(v)} to ${part}` : m.unit === '' ? `${num(v)} ${part}` : m.unit === '£' ? `${money(v)} on ${part}` : `${qty(m.unit, v)} of ${part}`);
+  const totalLine = (P, m, v) => (m.total ? m.total(v) : m.unit === '' ? `${cap(m.what)} contains ${num(v)} ${m.items} in total.` : m.unit === '£' ? `${cap(m.what)} is ${money(v)} in total.` : `${person(P)} makes ${qty(m.unit, v)} of ${mixWhat(m)}.`);
+  const askBoth = (m) => (m.to ? `How much does ${m.a} get and how much does ${m.b} get?` : m.unit === '' ? `How many ${m.a} and how many ${m.b} are there?` : m.unit === '£' ? `How much is spent on ${m.a} and how much on ${m.b}?` : `How much ${m.a} and how much ${m.b} are needed?`);
+  const moreLine = (m, v, more, less) => (m.to ? `${more} gets ${money(v)} more than ${less}.` : m.unit === '' ? `There are ${num(v)} more ${more} than ${less}.` : m.unit === '£' ? `${money(v)} more is spent on ${more} than on ${less}.` : `There is ${qty(m.unit, v)} more ${more} than ${less}.`);
+  const useLine = (P, m, v) => (m.to ? `${m.a} gets ${money(v)}.` : m.unit === '' ? `There are ${num(v)} ${m.a}.` : m.unit === '£' ? `${money(v)} is spent on ${m.a}.` : `${person(P)} uses ${qty(m.unit, v)} of ${m.a}.`);
+  const askB = (m) => (m.to ? `(a) How much does ${m.b} get?` : m.unit === '' ? `(a) How many ${m.b} are there?` : m.unit === '£' ? `(a) How much is spent on ${m.b}?` : `(a) How much ${m.b} is needed?`);
 
   const mixOf = (P) => get(P, 'mix');
 
@@ -947,14 +1079,14 @@
     if (T === 'F') {
       const tot = (ra + rb) * k;
       return {
-        q: VQ(P, [`In ${m.what}, the ratio of ${m.a} to ${m.b} is ${ra}&nbsp;:&nbsp;${rb}.`, totalLine(P, m, tot), askBoth(m)]),
+        q: VQ(P, [intro(m, ra, rb), totalLine(P, m, tot), askBoth(m)]),
         a: EA(`${amt(m, ra * k, m.a)}, ${amt(m, rb * k, m.b)}`, [`${ra} + ${rb} = ${ra + rb} parts`, `1 part = ${qty(m.unit, tot)} ${DIV} ${ra + rb} = ${qty(m.unit, k)}`]),
       };
     }
     if (ra === rb) return V.ratioShare(P, T);
     const diff = Math.abs(ra - rb) * k, more = ra > rb ? m.a : m.b, less = ra > rb ? m.b : m.a;
     return {
-      q: VQ(P, [`In ${m.what}, the ratio of ${m.a} to ${m.b} is ${ra}&nbsp;:&nbsp;${rb}.`, moreLine(m, diff, more, less), 'Work out the total.']),
+      q: VQ(P, [intro(m, ra, rb), moreLine(m, diff, more, less), 'Work out the total.']),
       a: EA(qty(m.unit, (ra + rb) * k), [`difference = ${Math.abs(ra - rb)} part${Math.abs(ra - rb) === 1 ? '' : 's'} = ${qty(m.unit, diff)}`, `1 part = ${qty(m.unit, k)}`, `${ra + rb} parts = ${qty(m.unit, (ra + rb) * k)}`]),
     };
   };
@@ -964,7 +1096,7 @@
     if (T === 'F') {
       const [ra, rb] = pick(m.ratios), k = m.unit === '£' ? R(2, 20) * 100 : m.unit === 'ml' || m.unit === 'g' ? R(2, 30) * 10 : R(2, 25);
       return {
-        q: VQ(P, [`In ${m.what}, the ratio of ${m.a} to ${m.b} is ${ra}&nbsp;:&nbsp;${rb}.`, useLine(P, m, ra * k), askB(m), '(b) Work out the total.']),
+        q: VQ(P, [intro(m, ra, rb), useLine(P, m, ra * k), askB(m), '(b) Work out the total.']),
         a: EA(`(a) ${qty(m.unit, rb * k)} &nbsp; (b) ${qty(m.unit, (ra + rb) * k)}`, [`${qty(m.unit, ra * k)} ${DIV} ${ra} = ${qty(m.unit, k)} per part`, `${m.b}: ${rb} ${TIMES} ${qty(m.unit, k)} = ${qty(m.unit, rb * k)}`]),
       };
     }
@@ -982,13 +1114,13 @@
     if (P.journey && variant(P, 'rates', 2) === 1) {
       const J = get(P, 'journey');
       if (T === 'F') {
-        const sp = R(8, 16) * 4, t = pick([0.5, 0.75, 1, 1.25, 1.5, 2]), d = sp * t, start = R(28, 40) * 15;
+        const sp = J.speed ? R(J.speed[0] / 4, J.speed[1] / 4) * 4 : R(8, 16) * 4, t = pick([0.5, 0.75, 1, 1.25, 1.5, 2]), d = sp * t, start = R(28, 40) * 15;
         return {
           q: VQ(P, [`${J.who} travels ${num(d)} km from ${J.from} to ${J.to}.`, `The average speed is ${sp} km/h.`, `The journey starts at ${clock(start)}. At what time does it arrive?`]),
           a: EA(clock(start + t * 60), [`time = ${num(d)} ${DIV} ${sp} = ${num(t)} h = ${hrsStr(t)}`, `${clock(start)} + ${hrsStr(t)} = ${clock(start + t * 60)}`]),
         };
       }
-      const s1 = pick([30, 40, 48, 50, 60]), t1 = pick([0.5, 0.75, 1, 1.5]), s2 = pick([40, 60, 70, 80]), t2 = pick([0.25, 0.5, 1, 1.5]);
+      const s1 = J.speed ? pick([16, 20, 24]) : pick([30, 40, 48, 50, 60]), t1 = pick([0.5, 0.75, 1, 1.5]), s2 = J.speed ? pick([12, 28, 32]) : pick([40, 60, 70, 80]), t2 = pick([0.25, 0.5, 1, 1.5]);
       const d1 = s1 * t1, d2 = s2 * t2, avg = (d1 + d2) / (t1 + t2);
       return {
         q: VQ(P, [`${J.who} travels from ${J.from} to ${J.to}.`, `The first ${num(d1)} km is at an average speed of ${s1} km/h. The remaining ${num(d2)} km is at ${s2} km/h.`, 'Work out the average speed for the whole journey. Give your answer to 1 decimal place.']),
@@ -1190,7 +1322,7 @@
   V.hcfLcm = (P, T) => {
     if (T === 'F') {
       const s = get(P, 'sched'); let p, q;
-      do { p = pick(s.pool); q = pick(s.pool); } while (p === q || lcm(p, q) === Math.max(p, q) || lcm(p, q) > (s.unit === 'hours' ? 24 : 120));
+      do { p = pick(s.pool); q = pick(s.pool); } while (p === q || lcm(p, q) === Math.max(p, q) || lcm(p, q) > (s.max || (s.unit === 'hours' ? 24 : 120)));
       const Lm = lcm(p, q);
       if (s.unit === 'hours') {
         const start = R(6, 9) * 60;
@@ -1200,7 +1332,7 @@
         };
       }
       return {
-        q: VQ(P, [`${s.a} every ${p} ${s.unit}, and ${s.b} every ${q} ${s.unit}.`, `Both happen ${s.unit === 'minutes' ? 'now' : 'today'}.`, `After how many ${s.unit} will they next happen ${s.unit === 'minutes' ? 'at the same time' : 'on the same day'}?`]),
+        q: VQ(P, [`${s.a} every ${p} ${s.unit}, and ${s.b} every ${q} ${s.unit}.`, `Both ${/minutes|seconds/.test(s.unit) ? 'start together now' : 'happen today'}.`, `After how many ${s.unit} will they next happen ${/minutes|seconds/.test(s.unit) ? 'at the same time' : 'on the same day'}?`]),
         a: EA(`${Lm} ${s.unit}`, [`multiples of ${p}: ${[1, 2, 3, 4].map((k) => p * k).join(', ')}, …`, `multiples of ${q}: ${[1, 2, 3, 4].map((k) => q * k).join(', ')}, …`, `LCM = ${Lm}`]),
       };
     }
@@ -1299,7 +1431,8 @@
   V.solveBothSides = (P, T) => {
     const s = get(P, 'service');
     let f1, r1, f2, r2, n;
-    do { f1 = R(s.fixed[0], s.fixed[1]); r1 = R(s.rate[0], s.rate[1]); r2 = r1 + R(3, 12); n = R(2, 8); f2 = f1 - (r2 - r1) * n; } while (f2 < 0);
+    // Second business: lower fixed charge (at least £5), higher rate; the first business's fixed charge follows.
+    r1 = R(s.rate[0], s.rate[1]); r2 = r1 + R(3, 12); n = R(2, 8); f2 = R(Math.max(5, s.fixed[0]), Math.max(10, s.fixed[1])); f1 = f2 + (r2 - r1) * n;
     const base = `${s.who} charges £${f1} plus £${r1} per ${s.unit}. A second business charges £${f2} plus £${r2} per ${s.unit}.`;
     if (T === 'F') {
       return {
